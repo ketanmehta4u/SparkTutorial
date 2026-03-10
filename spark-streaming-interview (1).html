@@ -1,0 +1,1681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spark Structured Streaming – Interview Prep</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c10;
+    --surface: #111318;
+    --border: #1e2330;
+    --accent: #e8642c;
+    --accent2: #f0a500;
+    --text: #d4dae8;
+    --muted: #5a6278;
+    --code-bg: #0d1117;
+    --tag-easy: #1a3a2a;
+    --tag-easy-text: #4ade80;
+    --tag-med: #2a2a10;
+    --tag-med-text: #facc15;
+    --tag-hard: #2a1018;
+    --tag-hard-text: #f87171;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    padding: 0 0 80px 0;
+  }
+
+  header {
+    background: linear-gradient(135deg, #0d1117 0%, #12161f 60%, #1a0f06 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 48px 40px 40px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  header::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 340px; height: 340px;
+    background: radial-gradient(circle, rgba(232,100,44,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .logo-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .spark-icon {
+    width: 38px; height: 38px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+
+  .brand {
+    font-size: 13px;
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--accent);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    font-size: clamp(28px, 5vw, 52px);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -1px;
+    color: #fff;
+  }
+
+  h1 span { color: var(--accent); }
+
+  .subtitle {
+    margin-top: 12px;
+    color: var(--muted);
+    font-size: 15px;
+    font-family: 'IBM Plex Mono', monospace;
+    letter-spacing: 0.5px;
+  }
+
+  .stats {
+    display: flex;
+    gap: 28px;
+    margin-top: 28px;
+    flex-wrap: wrap;
+  }
+
+  .stat {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .stat-num {
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--accent2);
+  }
+
+  .stat-label {
+    font-size: 11px;
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+  }
+
+  /* Controls */
+  .controls {
+    padding: 24px 40px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .filter-btn {
+    padding: 7px 18px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+  }
+
+  .filter-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .filter-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  .search-wrap {
+    margin-left: auto;
+    position: relative;
+  }
+
+  .search-wrap input {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 14px 8px 36px;
+    border-radius: 8px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    width: 220px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .search-wrap input:focus { border-color: var(--accent); }
+  .search-wrap input::placeholder { color: var(--muted); }
+
+  .search-icon {
+    position: absolute;
+    left: 10px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  /* Main layout */
+  .main {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 36px 24px;
+  }
+
+  .section-title {
+    font-size: 11px;
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--accent);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* QA Card */
+  .qa-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 14px;
+    overflow: hidden;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .qa-card:hover { border-color: #2e3548; box-shadow: 0 4px 24px rgba(0,0,0,0.4); }
+  .qa-card.hidden { display: none; }
+
+  .qa-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 20px 22px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .q-number {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    min-width: 28px;
+    margin-top: 2px;
+  }
+
+  .q-text {
+    font-size: 15px;
+    font-weight: 600;
+    color: #e8eaf0;
+    flex: 1;
+    line-height: 1.5;
+  }
+
+  .q-meta {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    letter-spacing: 0.5px;
+    font-weight: 600;
+  }
+
+  .tag.easy { background: var(--tag-easy); color: var(--tag-easy-text); }
+  .tag.medium { background: var(--tag-med); color: var(--tag-med-text); }
+  .tag.hard { background: var(--tag-hard); color: var(--tag-hard-text); }
+
+  .chevron {
+    color: var(--muted);
+    font-size: 18px;
+    transition: transform 0.3s;
+    flex-shrink: 0;
+  }
+
+  .qa-card.open .chevron { transform: rotate(180deg); }
+
+  .qa-body {
+    display: none;
+    padding: 0 22px 22px 64px;
+  }
+
+  .qa-card.open .qa-body { display: block; }
+
+  .answer-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--accent);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .answer-text {
+    font-size: 14px;
+    line-height: 1.75;
+    color: #b0b8cc;
+  }
+
+  .answer-text p { margin-bottom: 10px; }
+  .answer-text p:last-child { margin-bottom: 0; }
+
+  .answer-text strong { color: var(--accent2); font-weight: 600; }
+
+  code, .code-block {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+  }
+
+  .code-block {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 6px;
+    padding: 14px 16px;
+    margin: 12px 0;
+    overflow-x: auto;
+    line-height: 1.7;
+    color: #8fb4d4;
+    white-space: pre;
+  }
+
+  code {
+    background: rgba(232,100,44,0.12);
+    color: var(--accent);
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 12px;
+  }
+
+  .bullet-list {
+    list-style: none;
+    margin: 10px 0;
+  }
+
+  .bullet-list li {
+    font-size: 14px;
+    color: #b0b8cc;
+    padding: 4px 0 4px 18px;
+    position: relative;
+    line-height: 1.6;
+  }
+
+  .bullet-list li::before {
+    content: '▸';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    font-size: 11px;
+    top: 6px;
+  }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 28px 0;
+  }
+
+  .tag.scenario { background: #101a2e; color: #60a5fa; }
+  .tag.failure { background: #2a1010; color: #f87171; }
+  .tag.edge-case { background: #1a1a2a; color: #a78bfa; }
+  .tag.producer-consumer { background: #0f1f1a; color: #34d399; }
+
+  @media (max-width: 600px) {
+    header { padding: 32px 20px; }
+    .controls { padding: 16px 20px; }
+    .search-wrap { margin-left: 0; width: 100%; }
+    .search-wrap input { width: 100%; }
+    .qa-body { padding-left: 22px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-row">
+    <div class="spark-icon">⚡</div>
+    <span class="brand">Interview Prep</span>
+  </div>
+  <h1>Spark <span>Structured</span><br>Streaming</h1>
+  <p class="subtitle">// Complete interview question bank with detailed answers</p>
+  <div class="stats">
+    <div class="stat"><span class="stat-num">45</span><span class="stat-label">Questions</span></div>
+    <div class="stat"><span class="stat-num">8</span><span class="stat-label">Topic Areas</span></div>
+    <div class="stat"><span class="stat-num">3</span><span class="stat-label">Difficulty Levels</span></div>
+  </div>
+</header>
+
+<div class="controls">
+  <button class="filter-btn active" onclick="filter('all', this)">All</button>
+  <button class="filter-btn" onclick="filter('easy', this)">Easy</button>
+  <button class="filter-btn" onclick="filter('medium', this)">Medium</button>
+  <button class="filter-btn" onclick="filter('hard', this)">Hard</button>
+  <button class="filter-btn" onclick="filterType('scenario', this)">🎯 Scenario</button>
+  <button class="filter-btn" onclick="filterType('producer-consumer', this)">📨 Producer/Consumer</button>
+  <button class="filter-btn" onclick="filterType('failure', this)">🔥 Failure Handling</button>
+  <button class="filter-btn" onclick="filterType('edge-case', this)">⚠️ Edge Cases</button>
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input type="text" placeholder="Search questions..." oninput="search(this.value)">
+  </div>
+</div>
+
+<div class="main" id="qContainer">
+
+  <!-- ──────────── SECTION 1: FUNDAMENTALS ──────────── -->
+  <div class="section-title">01 — Fundamentals</div>
+
+  <div class="qa-card" data-diff="easy" onclick="toggle(this)">
+    <div class="qa-header">
+      <span class="q-number">Q1</span>
+      <span class="q-text">What is Spark Structured Streaming, and how does it differ from Spark Streaming (DStreams)?</span>
+      <div class="q-meta"><span class="tag easy">Easy</span><span class="chevron">⌄</span></div>
+    </div>
+    <div class="qa-body">
+      <div class="answer-label">Answer</div>
+      <div class="answer-text">
+        <p><strong>Spark Structured Streaming</strong> is a scalable, fault-tolerant stream processing engine built on the Spark SQL engine. It treats a live data stream as an unbounded table that is continuously appended to, allowing you to express streaming computations the same way you write batch queries on static data.</p>
+        <p><strong>Key differences from DStreams:</strong></p>
+        <ul class="bullet-list">
+          <li><strong>API:</strong> Structured Streaming uses the high-level DataFrame/Dataset API; DStreams use an RDD-based micro-batch API.</li>
+          <li><strong>Event-time support:</strong> Structured Streaming natively supports event-time processing and watermarks; DStreams had limited/manual support.</li>
+          <li><strong>Exactly-once guarantees:</strong> Structured Streaming provides end-to-end exactly-once semantics out of the box.</li>
+          <li><strong>Engine:</strong> Runs on Catalyst optimizer and Tungsten execution engine, making it much faster and more memory-efficient.</li>
+          <li><strong>Continuous processing:</strong> Introduced in Spark 2.3, supports millisecond-level latency; DStreams were restricted to mini-batch.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="qa-card" data-diff="easy" onclick="toggle(this)">
+    <div class="qa-header">
+      <span class="q-number">Q2</span>
+      <span class="q-text">What is the "unbounded table" abstraction in Structured Streaming?</span>
+      <div class="q-meta"><span class="tag easy">Easy</span><span class="chevron">⌄</span></div>
+    </div>
+    <div class="qa-body">
+      <div class="answer-label">Answer</div>
+      <div class="answer-text">
+        <p>In Structured Streaming, the input data stream is conceptually modeled as an <strong>unbounded, continuously-growing table</strong>. Each new record arriving in the stream is like a new row being appended to this table.</p>
+        <p>A streaming query runs incrementally over this unbounded table, and the <strong>output</strong> is another table (the result table). The output can be written to an external sink using different output modes. This abstraction lets developers write the same DataFrame/SQL logic for both batch and streaming — the engine handles the incremental execution automatically.</p>
+        <div class="code-block">Input Stream  →  Unbounded Table  →  Query  →  Result Table  →  Sink
+(Kafka/socket)     (conceptual)      (SQL/DF)    (in memory)     (console/HDFS)</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="qa-card" data-diff="easy" onclick="toggle(this)">
+    <div class="qa-header">
+      <span class="q-number">Q3</span>
+      <span class="q-text">What are the three output modes in Structured Streaming?</span>
+      <div class="q-meta"><span class="tag easy">Easy</span><span class="chevron">⌄</span></div>
+    </div>
+    <div class="qa-body">
+      <div class="answer-label">Answer</div>
+      <div class="answer-text">
+        <ul class="bullet-list">
+          <li><strong>Append mode:</strong> Only new rows added to the result table since the last trigger are written to the sink. Used for queries with no aggregations, or aggregations with watermark on event time. Default mode.</li>
+          <li><strong>Complete mode:</strong> The entire updated result table is written to the sink after every trigger. Typically used with aggregations (e.g., word count over all data seen so far).</li>
+          <li><strong>Update mode:</strong> Only rows that were updated in the result table since the last trigger are written. More efficient than Complete for aggregations when only a subset of rows change.</li>
+        </ul>
+        <div class="code-block">df.writeStream
+  .outputMode("append")   // or "complete" or "update"
+  .format("console")
+  .start()</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="qa-card" data-diff="easy" onclick="toggle(this)">
+    <div class="qa-header">
+      <span class="q-number">Q4</span>
+      <span class="q-text">What is a trigger in Structured Streaming?</span>
+      <div class="q-meta"><span class="tag easy">Easy</span><span class="chevron">⌄</span></div>
+    </div>
+    <div class="qa-body">
+      <div class="answer-label">Answer</div>
+      <div class="answer-text">
+        <p>A <strong>trigger</strong> defines when the streaming query should check for new data and execute a micro-batch. The options are:</p>
+        <ul class="bullet-list">
+          <li><strong>Default (unspecified):</strong> Processes new data as soon as the previous micro-batch finishes.</li>
+          <li><strong>Fixed interval:</strong> <code>Trigger.ProcessingTime("10 seconds")</code> — runs every 10 seconds.</li>
+          <li><strong>One-time / Available-now:</strong> Processes all available data once and stops. Useful for scheduled batch-like runs.</li>
+          <li><strong>Continuous:</strong> <code>Trigger.Continuous("1 second")</code> — experimental low-latency mode with async checkpointing.</li>
+        </ul>
+        <div class="code-block">df.writeStream
+  .trigger(Trigger.ProcessingTime("30 seconds"))
+  .format("parquet")
+  .start("/output/path")</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+  <div class="section-title">02 — Sources & Sinks</div>
+
+  <div class="qa-card" data-diff="easy" onclick="toggle(this)">
+    <div class="qa-header">
+      <span class="q-number">Q5</span>
+      <span class="q-text">What are the built-in streaming sources and sinks in Spark?</span>
+      <div class="q-meta"><span class="tag easy">Easy</span><span class="chevron">⌄</span></div>
+    </div>
+    <div class="qa-body">
+      <div class="answer-label">Answer</div>
+      <div class="answer-text">
+        <p><strong>Sources (input):</strong></p>
+        <ul class="bullet-list">
+          <li><strong>Kafka</strong> — most popular production source</li>
+          <li><strong>File source</strong> — monitors a directory for new files (CSV, JSON, Parquet, etc.)</li>
+          <li><strong>Socket source</strong> — reads from a TCP socket (testing only)</li>
+          <li><strong>Rate source</strong> — generates rows at a configurable rate (testing/benchmarking)</li>
+          <li><strong>Delta Lake</strong> — change data feed as a streaming source</li>
+        </ul>
+        <p><strong>Sinks (output):</strong></p>
+        <ul class="bullet-list">
+          <li><strong>Kafka</strong> — write processed data back to Kafka topics</li>
+          <li><strong>File sink</strong> — writes to HDFS, S3, GCS (supports Parquet, JSON, CSV)</li>
+          <li><strong>Console sink</strong> — prints to stdout (debugging only)</li>
+          <li><strong>Memory sink</strong> — stores in an in-memory table (testing only)</li>
+          <li><strong>foreach / foreachBatch sink</strong> — custom processing logic per row or micro-batch</li>
+          <li><strong>Delta Lake</strong> — ACID-compliant sink</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="qa-card" data-diff="medium" onclick="toggle(this)">
+    <div class="qa-header">
+      <span class="q-number">Q6</span>
+      <span class="q-text">What is foreachBatch and when would you use it?</span>
+      <div class="q-meta"><span class="tag medium">Medium</span><span class="chevron">⌄</span></div>
+    </div>
+    <div class="qa-body">
+      <div class="answer-label">Answer</div>
+      <div class="answer-text">
+        <p><code>foreachBatch</code> allows you to apply arbitrary batch operations to each micro-batch of a streaming DataFrame. It gives you a static DataFrame per batch, enabling you to use any batch API — useful when the target sink doesn't have a native streaming connector.</p>
+        <p><strong>Use cases:</strong> writing to JDBC/databases, writing to multiple sinks, applying idempotent upserts, or using DataFrame methods not supported in streaming mode.</p>
+        <div class="code-block">def process_batch(batch_df, batch_id):
+    # Write to PostgreSQL
+    batch_df.write \
+        .format("jdbc") \
+        .option("url", "jdbc:postgresql://...") \
+        .option("dbtable", "events") \
+        .mode("append") \
+        .save()
+
+query = df.writeStream \
+    .foreachBatch(process_batch) \
+    .start()</div>
+        <p><strong>Note:</strong> The function must be idempotent — in case of failure, the same batch may be reprocessed with the same <code>batch_id</code>.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+  <div class="section-title">03 — Fault Tolerance & State</div>
+
+  <div class="qa-card" data-diff="medium" onclick="toggle(this)">
+    <div class="qa-header">
+      <span class="q-number">Q7</span>
+      <span class="q-text">How does Structured Streaming achieve fault tolerance and exactly-once semantics?</span>
+      <div class="q-meta"><span class="tag medium">Medium</span><span class="chevron">⌄</span></div>
+    </div>
+    <div class="qa-body">
+      <div class="answer-label">Answer</div>
+      <div class="answer-text">
+        <p>Structured Streaming uses <strong>checkpointing</strong> and <strong>write-ahead logs (WAL)</strong> to achieve end-to-end exactly-once semantics.</p>
+        <ul class="bullet-list">
+          <li><strong>Checkpoint location:</strong> Tracks the progress of the stream — offsets read from the source are persisted before processing begins.</li>
+          <li><strong>Offset tracking:</strong> The engine records the range of source offsets for each batch in a log. On restart, it replays from the last committed offset.</li>
+          <li><strong>Idempotent sinks:</strong> For exactly-once, the sink must support idempotent writes or transactional writes (e.g., Kafka transactions, Delta Lake, file sink with atomic renames).</li>
+          <li><strong>At-least-once by default:</strong> With non-idempotent sinks, you get at-least-once semantics.</li>
+        </ul>
+        <div class="code-block">query = df.writeStream \
+    .format("parquet") \
+    .option("checkpointLocation", "/checkpoints/myquery") \
+    .start("/output/")</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="qa-card" data-diff="medium" onclick="toggle(this)">
+    <div class="qa-header">
+      <span class="q-number">Q8</span>
+      <span class="q-text">What is stateful processing in Structured Streaming? Give examples.</span>
+      <div class="q-meta"><span class="tag medium">Medium</span><span class="chevron">⌄</span></div>
+    </div>
+    <div class="qa-body">
+      <div class="answer-label">Answer</div>
+      <div class="answer-text">
+        <p><strong>Stateful processing</strong> involves maintaining intermediate state across micro-batches to compute results that depend on historical data — not just the current batch.</p>
+        <p>The state is stored in a persistent <strong>state store</strong> (RocksDB or HDFS-backed) and checkpointed for fault tolerance.</p>
+        <p><strong>Examples of stateful operations:</strong></p>
+        <ul class="bullet-list">
+          <li><strong>Aggregations:</strong> <code>groupBy().count()</code>, <code>groupBy().sum()</code> — accumulate counts/sums over time.</li>
+          <li><strong>Streaming joins:</strong> Joining two streams requires buffering rows from both sides.</li>
+          <li><strong>mapGroupsWithState / flatMapGroupsWithState:</strong> Arbitrary custom stateful logic per key.</li>
+          <li><strong>Deduplication:</strong> <code>dropDuplicates(["event_id"])</code> — remembers seen IDs.</li>
+          <li><strong>Session windows:</strong> Tracking user sessions based on activity gaps.</li>
+        </ul>
+        <p><strong>State growth:</strong> Without watermarks, state grows unboundedly. Watermarks are used to expire old state.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="qa-card" data-diff="hard" onclick="toggle(this)">
+    <div class="qa-header">
+      <span class="q-number">Q9</span>
+      <span class="q-text">What is a watermark and how does it control late data and state cleanup?</span>
+      <div class="q-meta"><span class="tag hard">Hard</span><span class="chevron">⌄</span></div>
+    </div>
+    <div class="qa-body">
+      <div class="answer-label">Answer</div>
+      <div class="answer-text">
+        <p>A <strong>watermark</strong> is a threshold that tells Spark how late data can arrive. It is defined as:</p>
+        <div class="code-block">watermark_time = max_event_time_seen - threshold</div>
+        <p>Any event with an event time older than the watermark is considered <strong>too late</strong> and is either dropped or not included in aggregations.</p>
+        <p><strong>How it works:</strong></p>
+        <ul class="bullet-list">
+          <li>Spark tracks the maximum event time seen so far across all partitions.</li>
+          <li>The watermark advances as new maximum event times are observed.</li>
+          <li>State (e.g., partial aggregations for a window) is cleaned up once the watermark surpasses the window's end time.</li>
+          <li>In <strong>append mode</strong>, results are only emitted once a window is finalized (past the watermark).</li>
+        </ul>
+        <div class="code-block">df \
+  .withWatermark("event_time", "10 minutes") \
+  .groupBy(window("event_time", "5 minutes")) \
+  .count()</div>
+        <p>Here, Spark waits up to 10 minutes for late data before finalizing a 5-minute window result and freeing that state.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="qa-card" data-diff="hard" onclick="toggle(this)">
+    <div class="qa-header">
+      <span class="q-number">Q10</span>
+      <span class="q-text">What is mapGroupsWithState vs flatMapGroupsWithState?</span>
+      <div class="q-meta"><span class="tag hard">Hard</span><span class="chevron">⌄</span></div>
+    </div>
+    <div class="qa-body">
+      <div class="answer-label">Answer</div>
+      <div class="answer-text">
+        <p>Both allow <strong>arbitrary, user-defined stateful logic</strong> per group key in a streaming Dataset. The difference is in output cardinality:</p>
+        <ul class="bullet-list">
+          <li><strong>mapGroupsWithState:</strong> Must emit exactly <strong>one output row</strong> per group per batch. Useful for simple state updates like tracking session duration.</li>
+          <li><strong>flatMapGroupsWithState:</strong> Can emit <strong>zero or more output rows</strong> per group per batch. More flexible — can output nothing, or multiple rows (e.g., emit a row when a session ends, buffer otherwise).</li>
+        </ul>
+        <p>Both accept a <code>GroupStateTimeout</code> to handle keys that haven't received data in a while (e.g., close an idle session).</p>
+        <div class="code-block">def update_state(key, values, state: GroupState[MyState]):
+    # Read existing state
+    current = state.getOption.getOrElse(MyState(0))
+    # Update with new values
+    new_count = current.count + values.size
+    state.update(MyState(new_count))
+    # Output
+    yield (key, new_count)
+
+ds.groupByKey(_.userId)
+  .flatMapGroupsWithState(
+      OutputMode.Append,
+      GroupStateTimeout.ProcessingTimeTimeout)(update_state)</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+  <div class="section-title">04 — Windows & Time</div>
+
+  <div class="qa-card" data-diff="medium" onclick="toggle(this)">
+    <div class="qa-header">
+      <span class="q-number">Q11</span>
+      <span class="q-text">What are the types of windows supported in Structured Streaming?</span>
+      <div class="q-meta"><span class="tag medium">Medium</span><span class="chevron">⌄</span></div>
+    </div>
+    <div class="qa-body">
+      <div class="answer-label">Answer</div>
+      <div class="answer-text">
+        <ul class="bullet-list">
+          <li><strong>Tumbling windows:</strong> Fixed-size, non-overlapping windows. Each event belongs to exactly one window.
+            <div class="code-block">window("event_time", "10 minutes")</div>
+          </li>
+          <li><strong>Sliding windows:</strong> Fixed-size windows that overlap. An event can belong to multiple windows.
+            <div class="code-block">window("event_time", "10 minutes", "5 minutes")
+# 10-min window, slides every 5 min</div>
+          </li>
+          <li><strong>Session windows (Spark 3.2+):</strong> Dynamic-size windows based on activity gaps. A session ends after a defined period of inactivity.
+            <div class="code-block">session_window("event_time", "5 minutes")</div>
+          </li>
+        </ul>
+        <p>All window types work on <strong>event time</strong> (time embedded in the data), not processing time, and are typically used with watermarks.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="qa-card" data-diff="medium" onclick="toggle(this)">
+    <div class="qa-header">
+      <span class="q-number">Q12</span>
+      <span class="q-text">What is the difference between event time, ingestion time, and processing time?</span>
+      <div class="q-meta"><span class="tag medium">Medium</span><span class="chevron">⌄</span></div>
+    </div>
+    <div class="qa-body">
+      <div class="answer-label">Answer</div>
+      <div class="answer-text">
+        <ul class="bullet-list">
+          <li><strong>Event time:</strong> The time when the event actually occurred, embedded in the data payload. Most accurate for business logic. Supports late data handling via watermarks. Example: timestamp in a log record.</li>
+          <li><strong>Ingestion time:</strong> The time when the event was received by the source system (e.g., when Kafka received the message). Less accurate than event time but more reliable than processing time for ordering.</li>
+          <li><strong>Processing time:</strong> The wall-clock time when Spark processes the event. Simple to implement but can be non-deterministic — reprocessing the same data at different times yields different results.</li>
+        </ul>
+        <p>Structured Streaming recommends using <strong>event time</strong> for correctness in production pipelines.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+  <div class="section-title">05 — Advanced Topics</div>
+
+  <div class="qa-card" data-diff="hard" onclick="toggle(this)">
+    <div class="qa-header">
+      <span class="q-number">Q13</span>
+      <span class="q-text">What types of joins are supported in Structured Streaming?</span>
+      <div class="q-meta"><span class="tag hard">Hard</span><span class="chevron">⌄</span></div>
+    </div>
+    <div class="qa-body">
+      <div class="answer-label">Answer</div>
+      <div class="answer-text">
+        <p>Spark Structured Streaming supports several join types with different constraints:</p>
+        <ul class="bullet-list">
+          <li><strong>Stream-static join:</strong> Join a streaming DataFrame with a static DataFrame/table. Supported for inner and left outer joins. The static side is reloaded every batch.
+            <div class="code-block">stream_df.join(static_df, "user_id", "inner")</div>
+          </li>
+          <li><strong>Stream-stream inner join:</strong> Both sides are streaming. Requires watermark on both sides to bound state and avoid infinite buffering.
+            <div class="code-block">stream1.withWatermark("time1", "1 hour") \
+  .join(stream2.withWatermark("time2", "2 hours"),
+        expr("s1.id = s2.id AND s2.time BETWEEN s1.time - interval 1 hour AND s1.time + interval 1 hour"),
+        "inner")</div>
+          </li>
+          <li><strong>Stream-stream outer join:</strong> Left/right/full outer joins. Require watermarks for both sides. More complex state management.</li>
+        </ul>
+        <p><strong>Not supported:</strong> Stream-stream cross joins without conditions, and certain cartesian joins.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="qa-card" data-diff="hard" onclick="toggle(this)">
+    <div class="qa-header">
+      <span class="q-number">Q14</span>
+      <span class="q-text">How does deduplication work in Structured Streaming?</span>
+      <div class="q-meta"><span class="tag hard">Hard</span><span class="chevron">⌄</span></div>
+    </div>
+    <div class="qa-body">
+      <div class="answer-label">Answer</div>
+      <div class="answer-text">
+        <p>Structured Streaming supports <strong>exactly-once deduplication</strong> via <code>dropDuplicates()</code>. It maintains a state store of seen keys across all micro-batches.</p>
+        <div class="code-block">df.withWatermark("event_time", "10 minutes") \
+  .dropDuplicates(["event_id", "event_time"])</div>
+        <p><strong>Important considerations:</strong></p>
+        <ul class="bullet-list">
+          <li>Without a watermark, the state store grows indefinitely (all seen IDs are kept).</li>
+          <li>With a watermark on event time, state is expired after the watermark passes — so duplicates that arrive after the watermark are not deduplicated (by design).</li>
+          <li>Deduplication is only guaranteed within the watermark window; late-arriving exact duplicates beyond the threshold may slip through.</li>
+          <li>Works correctly only if the source provides consistent keys (e.g., Kafka message keys or application-level UUIDs).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="qa-card" data-diff="hard" onclick="toggle(this)">
+    <div class="qa-header">
+      <span class="q-number">Q15</span>
+      <span class="q-text">What is the RocksDB state store, and when should you use it over the default HDFS state store?</span>
+      <div class="q-meta"><span class="tag hard">Hard</span><span class="chevron">⌄</span></div>
+    </div>
+    <div class="qa-body">
+      <div class="answer-label">Answer</div>
+      <div class="answer-text">
+        <p>Spark offers two state store implementations:</p>
+        <ul class="bullet-list">
+          <li><strong>Default (HDFSBackedStateStore):</strong> Stores state as in-memory hash maps, checkpointed to HDFS/S3. Simple but can cause high GC pressure and OOM issues with large state (millions of keys).</li>
+          <li><strong>RocksDB state store (Spark 3.2+):</strong> Uses RocksDB (an embedded key-value store) with memory-mapped files. Keeps state off-heap, dramatically reducing GC overhead. Supports much larger state sizes.</li>
+        </ul>
+        <p><strong>Use RocksDB when:</strong></p>
+        <ul class="bullet-list">
+          <li>State is large (millions of keys per executor)</li>
+          <li>You see frequent GC pauses or OOM errors in stateful streaming jobs</li>
+          <li>You need high throughput with low-latency stateful operations</li>
+        </ul>
+        <div class="code-block">spark.conf.set(
+  "spark.sql.streaming.stateStore.providerClass",
+  "org.apache.spark.sql.execution.streaming.state.RocksDBStateStoreProvider"
+)</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="qa-card" data-diff="medium" onclick="toggle(this)">
+    <div class="qa-header">
+      <span class="q-number">Q16</span>
+      <span class="q-text">How do you monitor a Structured Streaming query?</span>
+      <div class="q-meta"><span class="tag medium">Medium</span><span class="chevron">⌄</span></div>
+    </div>
+    <div class="qa-body">
+      <div class="answer-label">Answer</div>
+      <div class="answer-text">
+        <p>Spark provides several ways to monitor streaming queries:</p>
+        <ul class="bullet-list">
+          <li><strong>StreamingQuery.status:</strong> Returns the current status (is it active, what's it doing).</li>
+          <li><strong>StreamingQuery.lastProgress:</strong> Returns a JSON object with batch ID, input rows/sec, processing rows/sec, state operator metrics, and source/sink offsets.</li>
+          <li><strong>StreamingQuery.recentProgress:</strong> Returns the last 100 progress objects.</li>
+          <li><strong>StreamingQueryListener:</strong> Attach a listener to receive callbacks on <code>onQueryStarted</code>, <code>onQueryProgress</code>, <code>onQueryTerminated</code> — useful for pushing metrics to Prometheus, Grafana, etc.</li>
+          <li><strong>Spark UI:</strong> The Structured Streaming tab shows batch duration, input rate, state size, watermark position, and more.</li>
+        </ul>
+        <div class="code-block">query = df.writeStream.format("console").start()
+print(query.lastProgress)
+# {"batchId": 5, "inputRowsPerSecond": 1000.0, 
+#  "processedRowsPerSecond": 950.0, ...}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="qa-card" data-diff="medium" onclick="toggle(this)">
+    <div class="qa-header">
+      <span class="q-number">Q17</span>
+      <span class="q-text">What is Continuous Processing mode, and how does it differ from micro-batch?</span>
+      <div class="q-meta"><span class="tag medium">Medium</span><span class="chevron">⌄</span></div>
+    </div>
+    <div class="qa-body">
+      <div class="answer-label">Answer</div>
+      <div class="answer-text">
+        <p><strong>Micro-batch mode</strong> (default): Processes data in small batches triggered at intervals. Latency is typically 100ms–a few seconds. Supports all operations including stateful aggregations.</p>
+        <p><strong>Continuous Processing mode</strong> (experimental, Spark 2.3+): Records are processed one-at-a-time as they arrive, with asynchronous checkpointing. Achieves sub-millisecond latency.</p>
+        <p><strong>Limitations of Continuous mode:</strong></p>
+        <ul class="bullet-list">
+          <li>Only supports simple stateless transformations (map, filter, select, flatMap)</li>
+          <li>No aggregations, joins, or stateful operations</li>
+          <li>Still experimental — not recommended for production</li>
+        </ul>
+        <div class="code-block">df.writeStream \
+  .trigger(Trigger.Continuous("1 second")) \
+  .format("kafka") \
+  .option("kafka.bootstrap.servers", "host:9092") \
+  .start()</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="qa-card" data-diff="medium" onclick="toggle(this)">
+    <div class="qa-header">
+      <span class="q-number">Q18</span>
+      <span class="q-text">How do you read from and write to Apache Kafka in Structured Streaming?</span>
+      <div class="q-meta"><span class="tag medium">Medium</span><span class="chevron">⌄</span></div>
+    </div>
+    <div class="qa-body">
+      <div class="answer-label">Answer</div>
+      <div class="answer-text">
+        <div class="code-block"># Reading from Kafka
+kafka_df = spark.readStream \
+    .format("kafka") \
+    .option("kafka.bootstrap.servers", "broker:9092") \
+    .option("subscribe", "my-topic") \
+    .option("startingOffsets", "latest") \  # or "earliest"
+    .load()
+
+# Kafka gives columns: key, value, topic, partition, offset, timestamp
+# value is binary – deserialize it:
+from pyspark.sql.functions import col
+parsed = kafka_df.select(
+    col("value").cast("string").alias("json_str"),
+    col("timestamp")
+)
+
+# Writing to Kafka
+result_df.writeStream \
+    .format("kafka") \
+    .option("kafka.bootstrap.servers", "broker:9092") \
+    .option("topic", "output-topic") \
+    .option("checkpointLocation", "/checkpoints/kafka-write") \
+    .start()</div>
+        <p><strong>Key options:</strong> <code>startingOffsets</code>, <code>maxOffsetsPerTrigger</code> (rate limiting), <code>failOnDataLoss</code>, <code>groupIdPrefix</code> (consumer group).</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="qa-card" data-diff="hard" onclick="toggle(this)">
+    <div class="qa-header">
+      <span class="q-number">Q19</span>
+      <span class="q-text">What is the significance of the checkpointLocation option and what happens if it's missing or corrupted?</span>
+      <div class="q-meta"><span class="tag hard">Hard</span><span class="chevron">⌄</span></div>
+    </div>
+    <div class="qa-body">
+      <div class="answer-label">Answer</div>
+      <div class="answer-text">
+        <p>The <code>checkpointLocation</code> is a <strong>mandatory option for production streaming jobs</strong>. It persists:</p>
+        <ul class="bullet-list">
+          <li>Source offsets for each committed micro-batch</li>
+          <li>Query metadata (schema, config)</li>
+          <li>State store snapshots (for stateful operations)</li>
+        </ul>
+        <p><strong>If missing:</strong> The job will start fresh with no fault tolerance. On failure, it may reprocess or miss data, breaking exactly-once guarantees.</p>
+        <p><strong>If corrupted:</strong> The job will fail to restart (cannot determine last committed offsets). You may need to:</p>
+        <ul class="bullet-list">
+          <li>Restore from a backup checkpoint</li>
+          <li>Delete the checkpoint and restart from a known safe offset (via <code>startingOffsets</code>), accepting possible duplicates/data loss</li>
+        </ul>
+        <p><strong>Best practice:</strong> Store checkpoints on a reliable, distributed filesystem (HDFS, S3, ADLS), not local disk. Enable S3 versioning or HDFS snapshots for checkpoint backup.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="qa-card" data-diff="hard" onclick="toggle(this)">
+    <div class="qa-header">
+      <span class="q-number">Q20</span>
+      <span class="q-text">How would you handle schema evolution in a Structured Streaming pipeline?</span>
+      <div class="q-meta"><span class="tag hard">Hard</span><span class="chevron">⌄</span></div>
+    </div>
+    <div class="qa-body">
+      <div class="answer-label">Answer</div>
+      <div class="answer-text">
+        <p>Schema evolution is challenging in streaming because the inferred schema is fixed at query start. Strategies include:</p>
+        <ul class="bullet-list">
+          <li><strong>Explicit schema definition:</strong> Always define the schema manually rather than inferring it. New fields in data are simply ignored; missing fields return null.</li>
+          <li><strong>Schema registry (Kafka):</strong> Use Confluent Schema Registry with Avro/Protobuf to enforce and evolve schemas in a controlled way.</li>
+          <li><strong>Lenient parsing:</strong> Parse <code>value</code> as a string/JSON and use <code>from_json</code> with a defined schema; unknown fields are dropped, missing fields are null.</li>
+          <li><strong>Delta Lake auto schema evolution:</strong> Enable <code>mergeSchema</code> option — Delta can automatically handle new columns when writing.
+            <div class="code-block">.option("mergeSchema", "true")</div>
+          </li>
+          <li><strong>Version the pipeline:</strong> For breaking schema changes, start a new streaming query with a fresh checkpoint on a new topic/path.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="qa-card" data-diff="medium" onclick="toggle(this)">
+    <div class="qa-header">
+      <span class="q-number">Q21</span>
+      <span class="q-text">What is backpressure in Structured Streaming and how is it handled?</span>
+      <div class="q-meta"><span class="tag medium">Medium</span><span class="chevron">⌄</span></div>
+    </div>
+    <div class="qa-body">
+      <div class="answer-label">Answer</div>
+      <div class="answer-text">
+        <p><strong>Backpressure</strong> occurs when the incoming data rate exceeds the processing rate, causing the lag to grow unboundedly.</p>
+        <p>Structured Streaming handles it via <strong>rate limiting options</strong> per source, rather than a dynamic backpressure mechanism like older DStream systems:</p>
+        <ul class="bullet-list">
+          <li><strong>Kafka:</strong> <code>maxOffsetsPerTrigger</code> — caps the number of offsets consumed per micro-batch.
+            <div class="code-block">.option("maxOffsetsPerTrigger", 100000)</div>
+          </li>
+          <li><strong>File source:</strong> <code>maxFilesPerTrigger</code> — limits files processed per batch.</li>
+          <li><strong>Rate source:</strong> <code>rowsPerSecond</code> — configurable for testing.</li>
+        </ul>
+        <p>Additionally, monitoring <code>inputRowsPerSecond</code> vs <code>processedRowsPerSecond</code> in <code>StreamingQuery.lastProgress</code> helps detect when you're falling behind, and can trigger alerts to scale up the cluster.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="qa-card" data-diff="easy" onclick="toggle(this)">
+    <div class="qa-header">
+      <span class="q-number">Q22</span>
+      <span class="q-text">Can you use machine learning models inside a Structured Streaming pipeline?</span>
+      <div class="q-meta"><span class="tag easy">Easy</span><span class="chevron">⌄</span></div>
+    </div>
+    <div class="qa-body">
+      <div class="answer-label">Answer</div>
+      <div class="answer-text">
+        <p>Yes. You can apply pre-trained ML models for <strong>online inference</strong> inside a Structured Streaming pipeline in several ways:</p>
+        <ul class="bullet-list">
+          <li><strong>Spark MLlib Pipeline models:</strong> A fitted <code>PipelineModel</code> can be loaded and applied directly with <code>model.transform(streaming_df)</code>.</li>
+          <li><strong>MLflow models as UDFs:</strong> Load an MLflow-registered model as a Pandas UDF and apply it to streaming data.</li>
+          <li><strong>Custom Python UDFs:</strong> Wrap any scikit-learn, XGBoost, or deep learning model in a UDF using <code>pandas_udf</code>.</li>
+        </ul>
+        <div class="code-block">from pyspark.ml import PipelineModel
+
+model = PipelineModel.load("/models/fraud_detector")
+predictions = model.transform(streaming_df)
+
+predictions.writeStream \
+    .format("delta") \
+    .option("checkpointLocation", "/checkpoints/fraud") \
+    .start("/output/predictions")</div>
+        <p><strong>Note:</strong> Model retraining is separate — you typically retrain offline and reload the model periodically.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="qa-card" data-diff="hard" onclick="toggle(this)">
+    <div class="qa-header">
+      <span class="q-number">Q23</span>
+      <span class="q-text">What are common performance tuning strategies for Structured Streaming jobs?</span>
+      <div class="q-meta"><span class="tag hard">Hard</span><span class="chevron">⌄</span></div>
+    </div>
+    <div class="qa-body">
+      <div class="answer-label">Answer</div>
+      <div class="answer-text">
+        <ul class="bullet-list">
+          <li><strong>Right-size the trigger interval:</strong> Too frequent triggers waste overhead; too infrequent causes latency. Tune based on SLA.</li>
+          <li><strong>Limit input rate:</strong> Use <code>maxOffsetsPerTrigger</code> for Kafka to avoid overwhelming executors in a single batch.</li>
+          <li><strong>Tune shuffle partitions:</strong> <code>spark.sql.shuffle.partitions</code> defaults to 200 — for streaming this is often too high. Match it to executor cores × 2–3.</li>
+          <li><strong>Use RocksDB state store:</strong> For large state (millions of keys), reduces GC pressure significantly.</li>
+          <li><strong>Broadcast small static tables:</strong> In stream-static joins, broadcast hint the static side to avoid shuffles.</li>
+          <li><strong>Avoid wide transformations where possible:</strong> Aggregations trigger shuffles — partition your data on the groupBy key to minimize data movement.</li>
+          <li><strong>Watermark tuning:</strong> Tighter watermarks = smaller state = better performance. Balance with late data tolerance requirements.</li>
+          <li><strong>Write efficiently:</strong> Use columnar formats (Parquet, Delta) with appropriate partition sizing. Avoid writing too many small files (use <code>coalesce</code> or <code>repartition</code>).</li>
+          <li><strong>Enable AQE:</strong> Adaptive Query Execution (<code>spark.sql.adaptive.enabled=true</code>) dynamically optimizes batch plans.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="qa-card" data-diff="hard" onclick="toggle(this)">
+    <div class="qa-header">
+      <span class="q-number">Q24</span>
+      <span class="q-text">How does Structured Streaming interact with Delta Lake?</span>
+      <div class="q-meta"><span class="tag hard">Hard</span><span class="chevron">⌄</span></div>
+    </div>
+    <div class="qa-body">
+      <div class="answer-label">Answer</div>
+      <div class="answer-text">
+        <p>Delta Lake is the <strong>recommended sink and source</strong> for production Structured Streaming pipelines (especially in Databricks):</p>
+        <p><strong>Delta as a sink:</strong></p>
+        <ul class="bullet-list">
+          <li>Provides ACID transactions and exactly-once writes via transactional commits.</li>
+          <li>Supports schema enforcement and evolution.</li>
+          <li>Handles small file compaction, Z-ordering, and vacuuming.</li>
+        </ul>
+        <div class="code-block">df.writeStream \
+  .format("delta") \
+  .outputMode("append") \
+  .option("checkpointLocation", "/delta/checkpoints/events") \
+  .start("/delta/tables/events")</div>
+        <p><strong>Delta as a source:</strong></p>
+        <ul class="bullet-list">
+          <li>Uses the Delta transaction log to efficiently identify new/changed data (change data feed).</li>
+          <li>Can stream all new appends, or use <code>readChangeFeed=true</code> to stream inserts/updates/deletes.</li>
+        </ul>
+        <div class="code-block">spark.readStream \
+  .format("delta") \
+  .option("readChangeFeed", "true") \
+  .load("/delta/tables/events")</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="qa-card" data-diff="medium" onclick="toggle(this)">
+    <div class="qa-header">
+      <span class="q-number">Q25</span>
+      <span class="q-text">How would you restart a failed streaming query and what are the restart considerations?</span>
+      <div class="q-meta"><span class="tag medium">Medium</span><span class="chevron">⌄</span></div>
+    </div>
+    <div class="qa-body">
+      <div class="answer-label">Answer</div>
+      <div class="answer-text">
+        <p>To restart a streaming query with the same checkpoint, simply re-run the same query code with the same <code>checkpointLocation</code>. Spark will automatically resume from the last committed offset.</p>
+        <p><strong>Key restart considerations:</strong></p>
+        <ul class="bullet-list">
+          <li><strong>Schema changes:</strong> If the input schema changed incompatibly, the restart will fail. You may need to wipe the checkpoint and restart fresh, or create a new query.</li>
+          <li><strong>Code changes:</strong> Simple transformation changes (new columns, filters) are generally safe. Changing groupBy keys, window sizes, or output mode requires a fresh checkpoint.</li>
+          <li><strong>Source changes:</strong> If Kafka topics were deleted/recreated, old offsets are invalid. Restart with a fresh checkpoint and set <code>startingOffsets</code>.</li>
+          <li><strong>Checkpoint version compatibility:</strong> Checkpoints are tied to Spark versions. Cross-version upgrades may require format migrations.</li>
+          <li><strong>Production pattern:</strong> Use a job orchestrator (Airflow, Databricks Workflows) that automatically restarts failed streaming jobs with <code>--restart-on-failure</code> logic.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ──────────── SECTION 6: SCENARIO-BASED ──────────── -->
+  <div class="divider"></div>
+  <div class="section-title">06 — Scenario-Based Questions</div>
+
+  <div class="qa-card" data-diff="hard" data-type="scenario" onclick="toggle(this)">
+    <div class="qa-header">
+      <span class="q-number">Q26</span>
+      <span class="q-text">Scenario: Your streaming pipeline reads from Kafka and writes aggregated counts to Delta Lake every 5 minutes. Suddenly the output counts are much lower than expected. How would you debug this?</span>
+      <div class="q-meta"><span class="tag hard">Hard</span><span class="tag scenario">Scenario</span><span class="chevron">⌄</span></div>
+    </div>
+    <div class="qa-body">
+      <div class="answer-label">Answer</div>
+      <div class="answer-text">
+        <p>This is a systematic debugging problem. Here's the investigation approach:</p>
+        <ul class="bullet-list">
+          <li><strong>Step 1 — Check input rate:</strong> Look at <code>query.lastProgress["inputRowsPerSecond"]</code> vs expected. If input is low → problem is upstream (Kafka producer or topic).</li>
+          <li><strong>Step 2 — Check watermark:</strong> If watermark is too aggressive (e.g., 1-minute threshold on data that arrives 10 minutes late), many events are being dropped as late. Check <code>eventTime.watermark</code> in progress logs.</li>
+          <li><strong>Step 3 — Verify output mode:</strong> If using <code>append</code> mode with aggregation + watermark, results are only emitted after the watermark advances past the window. Counts may be correct but delayed — not missing.</li>
+          <li><strong>Step 4 — Check Kafka consumer lag:</strong> Use <code>kafka-consumer-groups.sh --describe</code> or Kafka UI to see if Spark's consumer group is lagging behind. If lag is growing, Spark is not reading fast enough.</li>
+          <li><strong>Step 5 — Check for exceptions:</strong> Look at Spark executor logs for deserialization errors or filter conditions silently dropping malformed records.</li>
+          <li><strong>Step 6 — Audit maxOffsetsPerTrigger:</strong> If set too low, each batch processes fewer records than expected, leading to apparent undercounting.</li>
+          <li><strong>Step 7 — Compare with batch job:</strong> Run the same aggregation as a batch job over the same Kafka offsets/time range to get the ground truth count.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="qa-card" data-diff="hard" data-type="scenario" onclick="toggle(this)">
+    <div class="qa-header">
+      <span class="q-number">Q27</span>
+      <span class="q-text">Scenario: You have a real-time fraud detection pipeline. Transactions must be flagged within 2 seconds. How would you architect this with Spark Structured Streaming?</span>
+      <div class="q-meta"><span class="tag hard">Hard</span><span class="tag scenario">Scenario</span><span class="chevron">⌄</span></div>
+    </div>
+    <div class="qa-body">
+      <div class="answer-label">Answer</div>
+      <div class="answer-text">
+        <p><strong>Architecture considerations for sub-2-second fraud detection:</strong></p>
+        <ul class="bullet-list">
+          <li><strong>Source:</strong> Kafka with transactions partitioned by <code>user_id</code> or <code>account_id</code> for locality.</li>
+          <li><strong>Trigger:</strong> Use <code>Trigger.ProcessingTime("500ms")</code> for low-latency micro-batches, or <code>Trigger.Continuous("200ms")</code> for sub-millisecond if only stateless checks needed.</li>
+          <li><strong>Stateless rules first:</strong> Apply simple rule-based checks (amount threshold, blacklisted merchants) as stateless filters — these are fastest.</li>
+          <li><strong>Stateful velocity checks:</strong> Use <code>flatMapGroupsWithState</code> grouped by <code>account_id</code> to track transaction velocity (e.g., 5+ transactions in 10 minutes = suspicious).</li>
+          <li><strong>ML scoring:</strong> Load a pre-trained fraud model as a broadcast variable or Pandas UDF. Apply it per micro-batch.</li>
+          <li><strong>Stream-static join:</strong> Broadcast join with a static user risk profile table (refreshed periodically).</li>
+          <li><strong>Sink:</strong> Write flagged transactions to Kafka (for downstream alerting), and all scored transactions to Delta Lake (for audit trail).</li>
+          <li><strong>RocksDB state:</strong> Use RocksDB state store to handle large state (millions of accounts) without GC issues.</li>
+        </ul>
+        <div class="code-block">transactions \
+  .withWatermark("txn_time", "30 seconds") \
+  .groupByKey(_.accountId) \
+  .flatMapGroupsWithState(
+      OutputMode.Append,
+      GroupStateTimeout.ProcessingTimeTimeout)(fraudDetectionLogic) \
+  .writeStream \
+  .trigger(Trigger.ProcessingTime("500ms")) \
+  .format("kafka") \
+  .option("topic", "fraud-alerts") \
+  .start()</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="qa-card" data-diff="medium" data-type="scenario" onclick="toggle(this)">
+    <div class="qa-header">
+      <span class="q-number">Q28</span>
+      <span class="q-text">Scenario: Your streaming job processes e-commerce orders. You need to join a stream of orders with a stream of payments and alert when an order has no payment after 30 minutes. How?</span>
+      <div class="q-meta"><span class="tag medium">Medium</span><span class="tag scenario">Scenario</span><span class="chevron">⌄</span></div>
+    </div>
+    <div class="qa-body">
+      <div class="answer-label">Answer</div>
+      <div class="answer-text">
+        <p>This is a <strong>stream-stream left outer join with a timeout pattern</strong>:</p>
+        <ul class="bullet-list">
+          <li>Set watermarks on both streams so Spark knows when to stop waiting for late matches.</li>
+          <li>Join on <code>order_id</code> with a time-bound condition (payment must arrive within 30 mins of order).</li>
+          <li>Use a left outer join — unmatched orders will have <code>null</code> payment fields after the watermark passes.</li>
+        </ul>
+        <div class="code-block">orders = spark.readStream.format("kafka") \
+    .option("subscribe", "orders-topic").load() \
+    .withWatermark("order_time", "35 minutes")
+
+payments = spark.readStream.format("kafka") \
+    .option("subscribe", "payments-topic").load() \
+    .withWatermark("payment_time", "35 minutes")
+
+joined = orders.join(
+    payments,
+    expr("""
+        order_id = payment_order_id AND
+        payment_time BETWEEN order_time AND order_time + interval 30 minutes
+    """),
+    "leftOuter"
+)
+
+# Filter rows where payment is null = unpaid orders
+unpaid = joined.filter(col("payment_order_id").isNull())
+
+unpaid.writeStream \
+    .format("kafka") \
+    .option("topic", "unpaid-alerts") \
+    .start()</div>
+        <p><strong>Key point:</strong> The watermark must be larger than the join time condition (35 min > 30 min) so Spark holds enough state to find late payments before declaring an order unpaid.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="qa-card" data-diff="hard" data-type="scenario" onclick="toggle(this)">
+    <div class="qa-header">
+      <span class="q-number">Q29</span>
+      <span class="q-text">Scenario: A streaming job is running fine but suddenly the batch duration starts increasing every micro-batch, eventually causing OOM errors. What's happening and how do you fix it?</span>
+      <div class="q-meta"><span class="tag hard">Hard</span><span class="tag scenario">Scenario</span><span class="chevron">⌄</span></div>
+    </div>
+    <div class="qa-body">
+      <div class="answer-label">Answer</div>
+      <div class="answer-text">
+        <p>This is almost always a <strong>state explosion</strong> problem. Diagnosis and fixes:</p>
+        <ul class="bullet-list">
+          <li><strong>Root cause — No watermark or too-large watermark:</strong> The stateful operation (aggregation, deduplication, join) keeps accumulating state indefinitely because old state is never expired. Memory grows unboundedly → GC → OOM.</li>
+          <li><strong>Check state size:</strong> In Spark UI → Structured Streaming tab, look at "State Rows Total" — if it grows every batch without dropping, state is never cleaned.</li>
+          <li><strong>Fix 1 — Add/tighten watermark:</strong> Ensure the query has a watermark appropriate to your data's lateness. State older than the watermark will be dropped.
+            <div class="code-block">.withWatermark("event_time", "10 minutes")</div>
+          </li>
+          <li><strong>Fix 2 — Switch to RocksDB state store:</strong> Won't stop state growth but prevents OOM by keeping state off-heap, buying time for the real fix.</li>
+          <li><strong>Fix 3 — Increase shuffle partitions strategically:</strong> Large state per partition causes executor memory pressure. More partitions = smaller state per executor.</li>
+          <li><strong>Fix 4 — Use GroupStateTimeout:</strong> For custom stateful ops, set a <code>ProcessingTimeTimeout</code> or <code>EventTimeTimeout</code> to expire idle keys.</li>
+          <li><strong>Fix 5 — Limit deduplication scope:</strong> If using <code>dropDuplicates</code> without event-time watermark, it holds ALL seen keys. Add a watermarked timestamp column.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="qa-card" data-diff="medium" data-type="scenario" onclick="toggle(this)">
+    <div class="qa-header">
+      <span class="q-number">Q30</span>
+      <span class="q-text">Scenario: You need to enrich a high-throughput Kafka stream (1M events/sec) with data from a PostgreSQL lookup table. How would you design this efficiently?</span>
+      <div class="q-meta"><span class="tag medium">Medium</span><span class="tag scenario">Scenario</span><span class="chevron">⌄</span></div>
+    </div>
+    <div class="qa-body">
+      <div class="answer-label">Answer</div>
+      <div class="answer-text">
+        <p>Direct JDBC lookups per-row at 1M events/sec would be catastrophic for PostgreSQL. Here are tiered strategies:</p>
+        <ul class="bullet-list">
+          <li><strong>Option 1 — Broadcast join (best for small tables, &lt;200MB):</strong> Load the PostgreSQL table as a static DataFrame at startup, broadcast it to all executors. Re-read and update every N minutes using a periodic refresh trigger or background thread.
+            <div class="code-block">lookup_df = spark.read.format("jdbc").load(...).cache()
+broadcast_lookup = broadcast(lookup_df)
+stream_df.join(broadcast_lookup, "lookup_key", "left")</div>
+          </li>
+          <li><strong>Option 2 — foreachBatch with batch JDBC lookup:</strong> In foreachBatch, collect the unique lookup keys from the batch, fetch only those from PostgreSQL in a single bulk query. Far fewer round trips.
+            <div class="code-block">def enrich_batch(batch_df, batch_id):
+    keys = [r[0] for r in batch_df.select("lookup_key").distinct().collect()]
+    lookup = fetch_from_pg_in_bulk(keys)  # single SQL IN clause
+    # join and write</div>
+          </li>
+          <li><strong>Option 3 — External cache (Redis):</strong> Pre-load the lookup table into Redis. Use a UDF or mapPartitions to query Redis per partition (not per row). Much lower latency than JDBC.</li>
+          <li><strong>Option 4 — Delta Lake as lookup:</strong> Replicate the PostgreSQL table to Delta Lake using CDC. Join the stream with the Delta table as a stream-static join — zero JDBC pressure.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ──────────── SECTION 7: PRODUCER & CONSUMER ──────────── -->
+  <div class="divider"></div>
+  <div class="section-title">07 — Kafka Producer &amp; Consumer Internals</div>
+
+  <div class="qa-card" data-diff="medium" data-type="producer-consumer" onclick="toggle(this)">
+    <div class="qa-header">
+      <span class="q-number">Q31</span>
+      <span class="q-text">How does Spark act as a Kafka consumer? What is a consumer group and how does Spark manage offsets?</span>
+      <div class="q-meta"><span class="tag medium">Medium</span><span class="tag producer-consumer">Producer/Consumer</span><span class="chevron">⌄</span></div>
+    </div>
+    <div class="qa-body">
+      <div class="answer-label">Answer</div>
+      <div class="answer-text">
+        <p>Spark's Kafka connector acts as a <strong>Kafka consumer</strong> using the Kafka consumer API. Key details:</p>
+        <ul class="bullet-list">
+          <li><strong>Consumer group:</strong> Each Spark streaming query is assigned a Kafka consumer group ID (set via <code>kafka.group.id</code> or auto-generated). All executors reading from the same topic belong to this group, and Kafka distributes partitions among them.</li>
+          <li><strong>Offset management:</strong> Critically, <strong>Spark does NOT commit offsets to Kafka</strong>. Instead, it tracks offsets in its own checkpoint directory. This is intentional — it allows Spark to re-read offsets independently of Kafka's offset retention, enabling exactly-once semantics without relying on Kafka's offset commit.</li>
+          <li><strong>Partition-to-task mapping:</strong> Each Kafka partition is read by one Spark task. The number of active tasks equals the number of Kafka partitions being read.</li>
+          <li><strong>Offset range per batch:</strong> At the start of each micro-batch, Spark queries Kafka for the latest available offsets and computes a range [last committed offset, new latest offset] to read.</li>
+        </ul>
+        <div class="code-block">spark.readStream \
+  .format("kafka") \
+  .option("kafka.bootstrap.servers", "broker:9092") \
+  .option("subscribe", "events") \
+  .option("kafka.group.id", "my-spark-consumer-group") \
+  .option("startingOffsets", "latest") \
+  .load()</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="qa-card" data-diff="hard" data-type="producer-consumer" onclick="toggle(this)">
+    <div class="qa-header">
+      <span class="q-number">Q32</span>
+      <span class="q-text">What happens when a Kafka producer sends messages faster than Spark can consume them? How do you handle producer backpressure?</span>
+      <div class="q-meta"><span class="tag hard">Hard</span><span class="tag producer-consumer">Producer/Consumer</span><span class="chevron">⌄</span></div>
+    </div>
+    <div class="qa-body">
+      <div class="answer-label">Answer</div>
+      <div class="answer-text">
+        <p>When producer rate &gt; consumer (Spark) processing rate, <strong>consumer lag grows</strong>. Kafka buffers the messages (within its retention window), so no messages are lost immediately — but if lag exceeds Kafka's retention period, data loss occurs.</p>
+        <p><strong>How to handle it:</strong></p>
+        <ul class="bullet-list">
+          <li><strong>Rate limiting with maxOffsetsPerTrigger:</strong> Cap how many messages Spark reads per batch. Prevents Spark from being overwhelmed but doesn't reduce lag on its own.
+            <div class="code-block">.option("maxOffsetsPerTrigger", 500000)</div>
+          </li>
+          <li><strong>Scale Spark executors:</strong> Add more executor cores to process batches faster. Since Kafka partitions = parallelism, scaling beyond partition count doesn't help — also scale Kafka partitions.</li>
+          <li><strong>Increase Kafka retention:</strong> Extend <code>retention.ms</code> or <code>retention.bytes</code> to give Spark more time to catch up without data loss.</li>
+          <li><strong>Monitor and alert on consumer lag:</strong> Use Kafka's consumer group lag metrics (via Burrow, Kafka UI, or Prometheus JMX exporter). Alert when lag exceeds a threshold.</li>
+          <li><strong>Producer-side throttling:</strong> If the producer is internal, add rate limiting at the producer level or implement back-pressure signaling via a feedback loop (e.g., write lag metrics to a control topic that the producer reads).</li>
+          <li><strong>Separate hot and cold paths:</strong> Use Kafka topic partitioning or separate topics for high-priority vs bulk events, so critical events aren't delayed by volume.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="qa-card" data-diff="medium" data-type="producer-consumer" onclick="toggle(this)">
+    <div class="qa-header">
+      <span class="q-number">Q33</span>
+      <span class="q-text">What is the impact of Kafka partition count on Spark Structured Streaming performance? How should you size it?</span>
+      <div class="q-meta"><span class="tag medium">Medium</span><span class="tag producer-consumer">Producer/Consumer</span><span class="chevron">⌄</span></div>
+    </div>
+    <div class="qa-body">
+      <div class="answer-label">Answer</div>
+      <div class="answer-text">
+        <p>Kafka partitions are the <strong>unit of parallelism</strong> in Spark Structured Streaming. Each partition is processed by one task.</p>
+        <ul class="bullet-list">
+          <li><strong>Too few partitions:</strong> Spark can't parallelize reading — a 1-partition topic uses 1 task, regardless of how many executor cores you have. Creates a throughput bottleneck.</li>
+          <li><strong>Too many partitions:</strong> Too many small tasks cause overhead (task scheduling, shuffle, state management per partition). Can also increase memory pressure.</li>
+          <li><strong>Sizing rule of thumb:</strong> Aim for partitions = number of executor cores (or 2×). For example, 32 cores → 32 partitions for balanced parallelism.</li>
+          <li><strong>Partition changes:</strong> Adding Kafka partitions is safe for Structured Streaming — Spark detects new partitions automatically at the start of the next batch. Reducing partitions requires restarting the query with a fresh checkpoint.</li>
+          <li><strong>Key-based ordering:</strong> If your consumers need ordered processing per key (e.g., CDC events per user), ensure the producer sends records with consistent keys so Kafka assigns them to the same partition.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="qa-card" data-diff="hard" data-type="producer-consumer" onclick="toggle(this)">
+    <div class="qa-header">
+      <span class="q-number">Q34</span>
+      <span class="q-text">How do you write back to Kafka from Structured Streaming, and how do you ensure exactly-once delivery to Kafka?</span>
+      <div class="q-meta"><span class="tag hard">Hard</span><span class="tag producer-consumer">Producer/Consumer</span><span class="chevron">⌄</span></div>
+    </div>
+    <div class="qa-body">
+      <div class="answer-label">Answer</div>
+      <div class="answer-text">
+        <p>Writing to Kafka from Structured Streaming uses the Kafka sink. Spark uses a Kafka producer internally:</p>
+        <div class="code-block">result_df \
+  .selectExpr("CAST(key AS STRING)", "CAST(value AS STRING)") \
+  .writeStream \
+  .format("kafka") \
+  .option("kafka.bootstrap.servers", "broker:9092") \
+  .option("topic", "output-topic") \
+  .option("checkpointLocation", "/checkpoints/kafka-out") \
+  .start()</div>
+        <p><strong>Exactly-once to Kafka (Kafka transactions):</strong></p>
+        <ul class="bullet-list">
+          <li>Enable Kafka transactional producer by setting <code>kafka.transactional.id</code> prefix. Spark will use a unique transactional ID per partition per query.
+            <div class="code-block">.option("kafka.transactional.id", "spark-tx-prefix")</div>
+          </li>
+          <li>Spark writes each batch atomically using Kafka transactions — either all messages in the batch commit, or none do.</li>
+          <li>Requires Kafka broker <code>transaction.state.log.replication.factor</code> ≥ 3 in production.</li>
+          <li>Consumers of the output topic must set <code>isolation.level=read_committed</code> to only read committed (non-aborted) transactions.</li>
+          <li><strong>Without transactions:</strong> You get at-least-once — on Spark task retry, the same messages may be re-sent to Kafka.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="qa-card" data-diff="medium" data-type="producer-consumer" onclick="toggle(this)">
+    <div class="qa-header">
+      <span class="q-number">Q35</span>
+      <span class="q-text">What does startingOffsets control, and what are the options? When would you use each?</span>
+      <div class="q-meta"><span class="tag medium">Medium</span><span class="tag producer-consumer">Producer/Consumer</span><span class="chevron">⌄</span></div>
+    </div>
+    <div class="qa-body">
+      <div class="answer-label">Answer</div>
+      <div class="answer-text">
+        <p><code>startingOffsets</code> controls where Spark begins reading from Kafka <strong>when starting for the first time</strong> (no existing checkpoint). Once a checkpoint exists, Spark always resumes from the checkpointed offset and this option is ignored.</p>
+        <ul class="bullet-list">
+          <li><strong>"latest" (default):</strong> Start reading only new messages produced after the query starts. Use for real-time pipelines where historical data is irrelevant.</li>
+          <li><strong>"earliest":</strong> Read all available messages from the beginning of each partition. Use when you need to process historical data or bootstrap a new pipeline.</li>
+          <li><strong>Specific JSON offsets:</strong> Specify exact per-partition offsets for precise replay or recovery.
+            <div class="code-block">.option("startingOffsets", """
+  {"my-topic": {"0": 1000, "1": 2000, "2": 500}}
+""")</div>
+          </li>
+          <li><strong>startingOffsetsByTimestamp (Spark 3.1+):</strong> Start reading from a specific timestamp — useful for reprocessing data from a known point in time without knowing exact offsets.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ──────────── SECTION 8: FAILURE HANDLING ──────────── -->
+  <div class="divider"></div>
+  <div class="section-title">08 — Job Failure Handling &amp; Recovery</div>
+
+  <div class="qa-card" data-diff="hard" data-type="failure" onclick="toggle(this)">
+    <div class="qa-header">
+      <span class="q-number">Q36</span>
+      <span class="q-text">Your Spark Structured Streaming job crashes mid-batch. What exactly happens to the data that was being processed, and how is recovery handled?</span>
+      <div class="q-meta"><span class="tag hard">Hard</span><span class="tag failure">Failure</span><span class="chevron">⌄</span></div>
+    </div>
+    <div class="qa-body">
+      <div class="answer-label">Answer</div>
+      <div class="answer-text">
+        <p>Recovery is driven by the <strong>checkpoint</strong> mechanism. Here's what happens step by step:</p>
+        <ul class="bullet-list">
+          <li><strong>Before batch starts:</strong> Spark writes the source offsets for the upcoming batch to the checkpoint's offset log (WAL). This happens before any processing.</li>
+          <li><strong>During batch processing:</strong> If the job crashes here, the checkpoint has the source offsets but no commit record. On restart, Spark re-reads the same offset range and reprocesses the batch completely.</li>
+          <li><strong>After batch completes, before commit:</strong> Sink has data written but checkpoint hasn't been updated. On restart, Spark replays the batch. If the sink is idempotent (Delta Lake, file sink with atomic rename), the re-write is safe. If not (e.g., JDBC append), you may get duplicates → at-least-once semantics.</li>
+          <li><strong>After commit:</strong> Checkpoint offset log is updated. Restart picks up from the next batch cleanly.</li>
+        </ul>
+        <p><strong>Key guarantee:</strong> With idempotent sinks + checkpointing, you get exactly-once. The design ensures no data is permanently lost — the worst case is reprocessing a batch.</p>
+        <div class="code-block"># Checkpoint structure
+/checkpoints/
+  offsets/          ← source offsets per batch (written BEFORE processing)
+  commits/          ← commit markers (written AFTER successful batch)
+  state/            ← state store snapshots
+  metadata          ← query metadata</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="qa-card" data-diff="hard" data-type="failure" onclick="toggle(this)">
+    <div class="qa-header">
+      <span class="q-number">Q37</span>
+      <span class="q-text">How do you handle Kafka data loss (failOnDataLoss)? What is the trade-off between true and false?</span>
+      <div class="q-meta"><span class="tag hard">Hard</span><span class="tag failure">Failure</span><span class="chevron">⌄</span></div>
+    </div>
+    <div class="qa-body">
+      <div class="answer-label">Answer</div>
+      <div class="answer-text">
+        <p><code>failOnDataLoss</code> controls Spark's behavior when Kafka reports that previously tracked offsets are no longer available (e.g., the data was deleted by Kafka's retention policy before Spark could read it).</p>
+        <ul class="bullet-list">
+          <li><strong>failOnDataLoss=true (default):</strong> Spark throws an exception and stops the streaming query. Guarantees you know immediately if data was lost. Best for financial or audit-critical pipelines.</li>
+          <li><strong>failOnDataLoss=false:</strong> Spark skips the unavailable offsets and continues from the next available offset. Silently accepts data loss. Use only if losing some events is acceptable (e.g., analytics approximations).</li>
+        </ul>
+        <p><strong>Better solutions than setting failOnDataLoss=false:</strong></p>
+        <ul class="bullet-list">
+          <li>Increase Kafka topic retention (<code>retention.ms</code>, <code>retention.bytes</code>) to prevent premature deletion.</li>
+          <li>Set up Kafka topic replication factor ≥ 3 to survive broker failures.</li>
+          <li>Monitor consumer lag and alert before lag exceeds retention window.</li>
+          <li>Use Kafka log compaction for key-based topics to preserve latest values.</li>
+        </ul>
+        <div class="code-block">.option("failOnDataLoss", "false")  # use with caution</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="qa-card" data-diff="hard" data-type="failure" onclick="toggle(this)">
+    <div class="qa-header">
+      <span class="q-number">Q38</span>
+      <span class="q-text">How do you set up automatic restart and alerting for a failed Structured Streaming job in production?</span>
+      <div class="q-meta"><span class="tag hard">Hard</span><span class="tag failure">Failure</span><span class="chevron">⌄</span></div>
+    </div>
+    <div class="qa-body">
+      <div class="answer-label">Answer</div>
+      <div class="answer-text">
+        <p><strong>Production failure handling is multi-layered:</strong></p>
+        <ul class="bullet-list">
+          <li><strong>StreamingQueryListener for in-process detection:</strong>
+            <div class="code-block">class MonitorListener(StreamingQueryListener):
+    def onQueryTerminated(self, event):
+        if event.exception:
+            send_alert(f"Query failed: {event.exception}")
+            # Trigger restart logic
+
+spark.streams.addListener(MonitorListener())</div>
+          </li>
+          <li><strong>query.awaitTermination with exception handling:</strong>
+            <div class="code-block">try:
+    query.awaitTermination()
+except StreamingQueryException as e:
+    log_error(e)
+    restart_with_backoff()</div>
+          </li>
+          <li><strong>External orchestration (recommended for production):</strong>
+            <ul class="bullet-list">
+              <li><strong>Databricks Workflows:</strong> Set max retries and retry-on-failure at the job level.</li>
+              <li><strong>Apache Airflow:</strong> Use <code>SparkSubmitOperator</code> with retries and on-failure callbacks.</li>
+              <li><strong>Kubernetes:</strong> Deploy as a pod with <code>restartPolicy: OnFailure</code>; the checkpoint ensures idempotent restart.</li>
+              <li><strong>Spark on YARN:</strong> Enable <code>spark.yarn.maxAppAttempts</code> for automatic application-level retries.</li>
+            </ul>
+          </li>
+          <li><strong>Alerting:</strong> Push <code>onQueryProgress</code> metrics to Prometheus → Grafana dashboard with alerts on batch duration, input rate drop to 0, or watermark staleness.</li>
+          <li><strong>Dead letter queue:</strong> For records that cause repeated failures, route them to a DLQ Kafka topic instead of crashing the entire pipeline.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="qa-card" data-diff="medium" data-type="failure" onclick="toggle(this)">
+    <div class="qa-header">
+      <span class="q-number">Q39</span>
+      <span class="q-text">How do you handle poison pill messages (malformed records) that keep crashing your streaming job?</span>
+      <div class="q-meta"><span class="tag medium">Medium</span><span class="tag failure">Failure</span><span class="chevron">⌄</span></div>
+    </div>
+    <div class="qa-body">
+      <div class="answer-label">Answer</div>
+      <div class="answer-text">
+        <p>A <strong>poison pill</strong> is a malformed or unexpected record that causes a task to fail repeatedly. Without handling, it blocks the entire pipeline.</p>
+        <p><strong>Strategies:</strong></p>
+        <ul class="bullet-list">
+          <li><strong>Permissive parsing:</strong> Use <code>mode("PERMISSIVE")</code> with <code>from_json</code> — invalid records produce nulls instead of exceptions.
+            <div class="code-block">df.select(
+    from_json(col("value").cast("string"), schema,
+              options={"mode": "PERMISSIVE"}).alias("data")
+)</div>
+          </li>
+          <li><strong>columnNameOfCorruptRecord:</strong> When reading JSON/CSV, set this option to capture malformed raw strings in a dedicated column for debugging:
+            <div class="code-block">.option("columnNameOfCorruptRecord", "_corrupt_record")</div>
+          </li>
+          <li><strong>Try-catch in UDFs:</strong> Wrap business logic in try-except and return a null/error indicator instead of raising.
+            <div class="code-block">@udf(returnType=StringType())
+def safe_parse(raw):
+    try:
+        return process(raw)
+    except Exception as e:
+        return None  # or log to error accumulator</div>
+          </li>
+          <li><strong>Dead letter queue pattern:</strong> In <code>foreachBatch</code>, split the batch into valid and invalid records. Write valid ones to the main sink, invalid ones to a DLQ Kafka topic or error table for later inspection.</li>
+          <li><strong>Increase maxTaskFailures:</strong> <code>spark.task.maxFailures</code> controls retries (default 4). Keep it low to detect poison pills quickly rather than retrying indefinitely.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="qa-card" data-diff="hard" data-type="failure" onclick="toggle(this)">
+    <div class="qa-header">
+      <span class="q-number">Q40</span>
+      <span class="q-text">What happens if the checkpoint storage (S3/HDFS) itself becomes unavailable during a streaming job?</span>
+      <div class="q-meta"><span class="tag hard">Hard</span><span class="tag failure">Failure</span><span class="chevron">⌄</span></div>
+    </div>
+    <div class="qa-body">
+      <div class="answer-label">Answer</div>
+      <div class="answer-text">
+        <ul class="bullet-list">
+          <li><strong>During batch processing:</strong> If Spark cannot write the commit record to the checkpoint after a successful batch, it will throw an exception and the query will fail. This is by design — Spark must confirm the checkpoint is durable before moving to the next batch.</li>
+          <li><strong>During offset log write (start of batch):</strong> If Spark can't write the source offsets, it won't start the batch. The query halts.</li>
+          <li><strong>Recovery after checkpoint storage returns:</strong> If the storage was temporarily unavailable and Spark retried successfully, the job continues. If the job already failed, restart it — the checkpoint that was last successfully written is used for recovery.</li>
+        </ul>
+        <p><strong>Prevention strategies:</strong></p>
+        <ul class="bullet-list">
+          <li>Use highly-available, multi-AZ storage for checkpoints (S3 with versioning, HDFS with NameNode HA, Azure ADLS Gen2).</li>
+          <li>Enable S3 bucket versioning so you can recover from accidental checkpoint deletion.</li>
+          <li>For HDFS, configure <code>dfs.replication=3</code> and use NameNode HA with ZooKeeper.</li>
+          <li>Separate the checkpoint storage account/cluster from application data storage to avoid shared failure.</li>
+          <li>Alert on checkpoint write latency spikes as an early warning of storage issues.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ──────────── SECTION 9: EDGE CASES ──────────── -->
+  <div class="divider"></div>
+  <div class="section-title">09 — Edge Cases</div>
+
+  <div class="qa-card" data-diff="hard" data-type="edge-case" onclick="toggle(this)">
+    <div class="qa-header">
+      <span class="q-number">Q41</span>
+      <span class="q-text">Edge Case: What happens if all events in a micro-batch have timestamps far in the past, beyond the current watermark?</span>
+      <div class="q-meta"><span class="tag hard">Hard</span><span class="tag edge-case">Edge Case</span><span class="chevron">⌄</span></div>
+    </div>
+    <div class="qa-body">
+      <div class="answer-label">Answer</div>
+      <div class="answer-text">
+        <p>This is the <strong>late data beyond watermark</strong> edge case. Key behaviors:</p>
+        <ul class="bullet-list">
+          <li><strong>For windowed aggregations with watermark:</strong> Events older than the watermark's current threshold are silently dropped — they are not included in any window computation. The watermark does NOT move backwards.</li>
+          <li><strong>Watermark does not advance:</strong> The watermark is defined as <code>max_event_time - threshold</code>. If all events in a batch have old timestamps, <code>max_event_time</code> doesn't increase, so the watermark stays at its current position. This means windows that were pending finalization will also continue waiting.</li>
+          <li><strong>In append mode:</strong> No output is emitted for those late events, and any pending window results that were waiting for the watermark to advance remain pending.</li>
+          <li><strong>In update mode:</strong> Late events that fall within still-open windows update those windows' partial results. Events beyond the watermark are dropped.</li>
+          <li><strong>Detection:</strong> Monitor <code>lastProgress["eventTime"]["watermark"]</code>. If watermark is not advancing over time, it means either no data is arriving or all arriving data is old.</li>
+          <li><strong>Fix:</strong> If this is expected (e.g., device sends backlog of old events), increase the watermark delay. Consider routing these late events to a separate reconciliation batch job.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="qa-card" data-diff="hard" data-type="edge-case" onclick="toggle(this)">
+    <div class="qa-header">
+      <span class="q-number">Q42</span>
+      <span class="q-text">Edge Case: A Kafka topic has 10 partitions but one partition gets no data for hours while others are active. How does this affect Structured Streaming?</span>
+      <div class="q-meta"><span class="tag hard">Hard</span><span class="tag edge-case">Edge Case</span><span class="chevron">⌄</span></div>
+    </div>
+    <div class="qa-body">
+      <div class="answer-label">Answer</div>
+      <div class="answer-text">
+        <p>This is the <strong>skewed partition / idle partition</strong> edge case with serious watermark implications:</p>
+        <ul class="bullet-list">
+          <li><strong>Watermark stalling:</strong> In Spark ≤ 3.2, the global watermark is computed as <code>min(max_event_time per partition) - threshold</code>. If one partition is idle (its max event time is from hours ago), it drags the entire watermark down — preventing windows from being finalized and output emitted.</li>
+          <li><strong>Spark 3.3+ fix:</strong> <code>spark.sql.streaming.multipleWatermarkPolicy</code> can be set to <code>maxWatermark</code> instead of the default <code>minWatermark</code>, allowing the global watermark to advance based on the maximum across partitions (ignoring idle partitions). However, this risks dropping data from the slow partition.</li>
+          <li><strong>Recommended fix:</strong> Use <code>spark.sql.streaming.kafka.useDeprecatedOffsetFetching=false</code> and configure Kafka producers to send heartbeat/sentinel messages to idle partitions periodically. This keeps the watermark moving.</li>
+          <li><strong>Alternative:</strong> Use processing-time watermarks or session windows with timeouts for use cases where idle partitions are expected.</li>
+          <li><strong>Monitoring:</strong> Track per-partition event time separately to detect idle partitions early.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="qa-card" data-diff="hard" data-type="edge-case" onclick="toggle(this)">
+    <div class="qa-header">
+      <span class="q-number">Q43</span>
+      <span class="q-text">Edge Case: What happens if you change the number of shuffle partitions (spark.sql.shuffle.partitions) in the middle of a running stateful streaming job?</span>
+      <div class="q-meta"><span class="tag hard">Hard</span><span class="tag edge-case">Edge Case</span><span class="chevron">⌄</span></div>
+    </div>
+    <div class="qa-body">
+      <div class="answer-label">Answer</div>
+      <div class="answer-text">
+        <p>This is a <strong>critical incompatibility</strong> that causes job failure on restart:</p>
+        <ul class="bullet-list">
+          <li>The state store is partitioned by <code>spark.sql.shuffle.partitions</code>. Changing this value means the new state store partitioning doesn't match the checkpointed state store layout.</li>
+          <li>On restart, Spark detects the mismatch and throws: <code>State schema not compatible</code> or similar errors, refusing to start.</li>
+          <li><strong>Fix:</strong> You cannot change shuffle partitions for a running stateful streaming job in place. You must:
+            <ol style="padding-left: 20px; margin: 8px 0; color: #b0b8cc; line-height: 1.8; font-size: 14px;">
+              <li>Stop the query gracefully.</li>
+              <li>Allow the current batch to complete (don't kill mid-batch).</li>
+              <li>Delete the old checkpoint.</li>
+              <li>Restart with the new shuffle partition count, accepting a fresh start (re-read from earliest or a known offset).</li>
+            </ol>
+          </li>
+          <li><strong>Prevention:</strong> Set shuffle partitions correctly from day one. Use <code>2× to 3× executor cores</code> as a starting point and avoid touching it on live stateful jobs.</li>
+          <li><strong>Spark 3.4+ note:</strong> State store rebalancing is being developed but not yet production-ready as of recent versions.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="qa-card" data-diff="medium" data-type="edge-case" onclick="toggle(this)">
+    <div class="qa-header">
+      <span class="q-number">Q44</span>
+      <span class="q-text">Edge Case: Two streaming queries write to the same checkpoint location. What happens?</span>
+      <div class="q-meta"><span class="tag medium">Medium</span><span class="tag edge-case">Edge Case</span><span class="chevron">⌄</span></div>
+    </div>
+    <div class="qa-body">
+      <div class="answer-label">Answer</div>
+      <div class="answer-text">
+        <p>This is a <strong>configuration error</strong> that causes data corruption and unpredictable behavior:</p>
+        <ul class="bullet-list">
+          <li><strong>Immediate conflict:</strong> Spark uses a lock file (<code>metadata</code>) in the checkpoint directory. The second query will either fail with a lock conflict error (if running simultaneously) or overwrite the first query's metadata.</li>
+          <li><strong>If running simultaneously:</strong> Both queries write to the same offset log, corrupting offset tracking. You'll see incorrect offset ranges, possible duplicate processing, and eventually job failure.</li>
+          <li><strong>If sequential (one stopped, then restarted as different query):</strong> The second query may load incompatible state from the first query — schema mismatches, wrong operator IDs — causing confusing failures.</li>
+          <li><strong>Rule:</strong> Each streaming query <strong>must</strong> have its own unique checkpoint directory. Name them descriptively:
+            <div class="code-block">/checkpoints/pipeline-name/query-name/env/
+# e.g.:
+/checkpoints/fraud-pipeline/transaction-agg/prod/
+/checkpoints/fraud-pipeline/alert-writer/prod/</div>
+          </li>
+          <li><strong>In foreachBatch:</strong> If you run multiple writeStream calls from the same query, each write needs a separate checkpoint (not applicable — only one checkpoint per query, multiple writes go inside foreachBatch).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="qa-card" data-diff="hard" data-type="edge-case" onclick="toggle(this)">
+    <div class="qa-header">
+      <span class="q-number">Q45</span>
+      <span class="q-text">Edge Case: Your streaming job reads from a Kafka topic that gets deleted and recreated with the same name. What happens and how do you recover?</span>
+      <div class="q-meta"><span class="tag hard">Hard</span><span class="tag edge-case">Edge Case</span><span class="chevron">⌄</span></div>
+    </div>
+    <div class="qa-body">
+      <div class="answer-label">Answer</div>
+      <div class="answer-text">
+        <p>Topic deletion + recreation is a <strong>dangerous operation</strong> for streaming consumers:</p>
+        <ul class="bullet-list">
+          <li><strong>What happens:</strong> The recreated topic starts at offset 0 for all partitions. Spark's checkpoint still holds the old offsets (e.g., partition 0 at offset 50000). When Spark tries to read from offset 50000 on the new topic, Kafka returns an error (<code>OffsetOutOfRange</code>) because the new topic only has offsets 0+.</li>
+          <li><strong>With failOnDataLoss=true (default):</strong> Spark throws an exception and stops. The job fails with an offset out of range error. This is the correct behavior — data was lost.</li>
+          <li><strong>With failOnDataLoss=false:</strong> Spark skips to the earliest available offset on the new topic, silently missing all data that was on the old topic.</li>
+          <li><strong>Recovery steps:</strong>
+            <ol style="padding-left: 20px; margin: 8px 0; color: #b0b8cc; line-height: 1.8; font-size: 14px;">
+              <li>Stop the streaming job.</li>
+              <li>Delete the checkpoint directory (the old offsets are no longer valid).</li>
+              <li>Restart the job with <code>startingOffsets="earliest"</code> to read the new topic from the beginning.</li>
+              <li>Accept that data on the old topic (before deletion) is permanently lost.</li>
+            </ol>
+          </li>
+          <li><strong>Prevention:</strong> Never delete Kafka topics that have active streaming consumers. Instead, drain the topic first (wait for consumer lag to reach 0), then delete. Use Kafka's ACLs to prevent accidental topic deletion.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function toggle(card) {
+  card.classList.toggle('open');
+}
+
+function filter(diff, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.qa-card').forEach(card => {
+    if (diff === 'all' || card.dataset.diff === diff) {
+      card.classList.remove('hidden');
+    } else {
+      card.classList.add('hidden');
+    }
+  });
+}
+
+function filterType(type, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.qa-card').forEach(card => {
+    if (card.dataset.type === type) {
+      card.classList.remove('hidden');
+    } else {
+      card.classList.add('hidden');
+    }
+  });
+}
+
+function search(query) {
+  const q = query.toLowerCase();
+  document.querySelectorAll('.qa-card').forEach(card => {
+    const text = card.innerText.toLowerCase();
+    if (text.includes(q)) {
+      card.classList.remove('hidden');
+    } else {
+      card.classList.add('hidden');
+    }
+  });
+  if (q === '') {
+    document.querySelectorAll('.qa-card').forEach(card => card.classList.remove('hidden'));
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    document.querySelector('.filter-btn').classList.add('active');
+  }
+}
+</script>
+</body>
+</html>

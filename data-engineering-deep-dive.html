@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Engineering Deep Dive</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,700;0,9..144,900;1,9..144,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:        #060810;
+  --surface:   #0c0f1a;
+  --card:      #111527;
+  --border:    #1e2438;
+  --border2:   #2a3050;
+  --text:      #c8cfe0;
+  --muted:     #5a6480;
+  --dim:       #323850;
+
+  --violet:    #7c6af5;
+  --violet-l:  #a99cf8;
+  --cyan:      #22d3c8;
+  --cyan-l:    #5eeae4;
+  --amber:     #f5a623;
+  --amber-l:   #ffc55a;
+  --rose:      #f05672;
+  --rose-l:    #f8849a;
+  --green:     #34d399;
+  --green-l:   #6ee7c0;
+  --sky:       #38bdf8;
+
+  --code-bg:   #080b14;
+  --c-kw:      #c792ea;
+  --c-str:     #c3e88d;
+  --c-num:     #f78c6c;
+  --c-cmt:     #3d4a6a;
+  --c-fn:      #82aaff;
+  --c-prop:    #f07178;
+  --c-val:     #ffcb6b;
+  --c-type:    #89ddff;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'DM Sans',sans-serif;
+  font-size:15px;
+  line-height:1.7;
+  overflow-x:hidden;
+}
+
+/* ══ HERO ══ */
+.hero{
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-end;
+  padding:0 64px 72px;
+  position:relative;
+  overflow:hidden;
+  background:
+    radial-gradient(ellipse 80% 60% at 90% 10%, rgba(124,106,245,0.18) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 10% 90%, rgba(34,211,200,0.12) 0%, transparent 60%),
+    var(--bg);
+}
+
+.hero-grid{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(124,106,245,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(124,106,245,0.04) 1px, transparent 1px);
+  background-size:60px 60px;
+}
+
+.hero-dots{
+  position:absolute;inset:0;
+  background-image:radial-gradient(rgba(124,106,245,0.25) 1px, transparent 1px);
+  background-size:24px 24px;
+  mask-image:radial-gradient(ellipse 70% 70% at 80% 20%, black 0%, transparent 70%);
+}
+
+.hero-badge{
+  position:relative;z-index:2;
+  display:inline-flex;align-items:center;gap:8px;
+  font-family:'DM Mono',monospace;
+  font-size:10px;letter-spacing:3px;text-transform:uppercase;
+  color:var(--violet-l);
+  margin-bottom:24px;
+}
+.hero-badge::before{content:'';width:24px;height:1px;background:var(--violet);}
+
+.hero h1{
+  position:relative;z-index:2;
+  font-family:'Fraunces',serif;
+  font-size:clamp(52px,8vw,120px);
+  font-weight:900;
+  line-height:0.9;
+  letter-spacing:-3px;
+  color:#fff;
+  margin-bottom:32px;
+}
+
+.hero h1 .acc{
+  display:block;
+  background:linear-gradient(135deg,var(--violet-l),var(--cyan));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+
+.hero-meta{
+  position:relative;z-index:2;
+  display:flex;gap:32px;flex-wrap:wrap;
+  border-top:1px solid var(--border);
+  padding-top:28px;
+}
+
+.hero-stat{display:flex;flex-direction:column;gap:4px;}
+.hero-stat-n{font-family:'Fraunces',serif;font-size:36px;font-weight:700;color:#fff;}
+.hero-stat-l{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);}
+
+/* ══ STICKY NAV ══ */
+.sidenav{
+  position:fixed;top:50%;left:24px;
+  transform:translateY(-50%);
+  z-index:200;
+  display:flex;flex-direction:column;gap:6px;
+}
+
+.sidenav a{
+  display:flex;align-items:center;gap:10px;
+  text-decoration:none;
+  font-family:'DM Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;
+  color:var(--muted);
+  transition:color 0.2s;
+  white-space:nowrap;
+}
+
+.sidenav a::before{
+  content:'';width:20px;height:1px;
+  background:var(--muted);
+  flex-shrink:0;
+  transition:width 0.2s, background 0.2s;
+}
+
+.sidenav a:hover{color:var(--violet-l);}
+.sidenav a:hover::before{width:32px;background:var(--violet);}
+
+.nav-label{display:none;}
+.sidenav a:hover .nav-label{display:inline;}
+
+/* ══ MAIN LAYOUT ══ */
+main{max-width:1000px;margin:0 auto;padding:0 64px 120px;}
+
+/* ══ SECTION ══ */
+.section{margin-top:100px;scroll-margin-top:40px;}
+
+.sec-eyebrow{
+  display:flex;align-items:center;gap:12px;
+  font-family:'DM Mono',monospace;font-size:10px;letter-spacing:3px;text-transform:uppercase;
+  color:var(--violet);margin-bottom:16px;
+}
+.sec-eyebrow .n{
+  width:26px;height:26px;border-radius:50%;
+  background:rgba(124,106,245,0.15);border:1px solid rgba(124,106,245,0.3);
+  display:flex;align-items:center;justify-content:center;
+  font-size:10px;color:var(--violet-l);
+}
+.sec-eyebrow.cyan{color:var(--cyan);}
+.sec-eyebrow.cyan .n{background:rgba(34,211,200,0.1);border-color:rgba(34,211,200,0.3);color:var(--cyan-l);}
+.sec-eyebrow.amber{color:var(--amber);}
+.sec-eyebrow.amber .n{background:rgba(245,166,35,0.1);border-color:rgba(245,166,35,0.3);color:var(--amber-l);}
+.sec-eyebrow.rose{color:var(--rose);}
+.sec-eyebrow.rose .n{background:rgba(240,86,114,0.1);border-color:rgba(240,86,114,0.3);color:var(--rose-l);}
+.sec-eyebrow.green{color:var(--green);}
+.sec-eyebrow.green .n{background:rgba(52,211,153,0.1);border-color:rgba(52,211,153,0.3);color:var(--green-l);}
+
+.sec-title{
+  font-family:'Fraunces',serif;
+  font-size:clamp(32px,5vw,60px);
+  font-weight:900;
+  line-height:1.0;
+  letter-spacing:-1px;
+  color:#fff;
+  margin-bottom:28px;
+}
+
+/* ══ PROSE ══ */
+.prose{font-size:14.5px;color:var(--text);max-width:720px;line-height:1.8;}
+.prose p{margin-bottom:14px;}
+.prose strong{color:#fff;font-weight:600;}
+.prose em{color:var(--violet-l);font-style:normal;}
+.prose.cyan em{color:var(--cyan-l);}
+.prose.amber em{color:var(--amber-l);}
+.prose.rose em{color:var(--rose-l);}
+.prose.green em{color:var(--green-l);}
+
+/* ══ COMPARE SPLIT ══ */
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:32px 0;border:1px solid var(--border);border-radius:8px;overflow:hidden;}
+.compare-col{padding:28px;}
+.compare-col:first-child{border-right:1px solid var(--border);}
+.compare-head{
+  font-family:'DM Mono',monospace;font-size:10px;letter-spacing:3px;text-transform:uppercase;
+  margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border);
+}
+.compare-col:first-child .compare-head{color:var(--violet-l);}
+.compare-col:last-child .compare-head{color:var(--cyan-l);}
+.compare-col:first-child{background:rgba(124,106,245,0.04);}
+.compare-col:last-child{background:rgba(34,211,200,0.04);}
+
+.clist{list-style:none;display:flex;flex-direction:column;gap:10px;}
+.clist li{
+  font-size:13.5px;color:var(--text);line-height:1.6;
+  padding-left:18px;position:relative;
+}
+.clist li::before{content:'▸';position:absolute;left:0;font-size:10px;top:3px;}
+.compare-col:first-child .clist li::before{color:var(--violet);}
+.compare-col:last-child .clist li::before{color:var(--cyan);}
+.clist li strong{color:#fff;}
+
+/* ══ DIAGRAM BOX ══ */
+.dbox{
+  background:var(--code-bg);
+  border:1px solid var(--border);
+  border-radius:8px;
+  margin:28px 0;overflow:hidden;
+}
+.dbox-head{
+  padding:10px 18px;
+  background:rgba(255,255,255,0.03);
+  border-bottom:1px solid var(--border);
+  font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;
+}
+.dbox-head.violet{color:var(--violet-l);}
+.dbox-head.cyan{color:var(--cyan-l);}
+.dbox-head.amber{color:var(--amber-l);}
+.dbox-head.rose{color:var(--rose-l);}
+.dbox-head.green{color:var(--green-l);}
+.dbox-body{
+  padding:24px;overflow-x:auto;
+  font-family:'DM Mono',monospace;font-size:12.5px;line-height:1.9;
+  white-space:pre;color:#6a7a9a;
+}
+.da{color:#8892aa;}
+.dv{color:var(--violet-l);font-weight:500;}
+.dc{color:var(--cyan-l);}
+.dam{color:var(--amber-l);}
+.dr{color:var(--rose-l);}
+.dg{color:var(--green-l);}
+.dd{color:#3a4560;}
+.dw{color:#fff;font-weight:600;}
+.ds{color:var(--sky);}
+
+/* ══ CODE ══ */
+.code{
+  background:var(--code-bg);
+  border:1px solid var(--border);
+  border-left:3px solid var(--violet);
+  border-radius:6px;margin:20px 0;overflow:hidden;
+}
+.code.cyan{border-left-color:var(--cyan);}
+.code.amber{border-left-color:var(--amber);}
+.code.rose{border-left-color:var(--rose);}
+.code.green{border-left-color:var(--green);}
+
+.code-hd{
+  padding:8px 16px;background:rgba(255,255,255,0.03);
+  border-bottom:1px solid var(--border);
+  font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;
+  color:var(--violet-l);
+}
+.code.cyan .code-hd{color:var(--cyan-l);}
+.code.amber .code-hd{color:var(--amber-l);}
+.code.rose .code-hd{color:var(--rose-l);}
+.code.green .code-hd{color:var(--green-l);}
+
+.code-bd{
+  padding:18px 20px;
+  font-family:'DM Mono',monospace;font-size:12.5px;line-height:1.85;
+  color:#8899bb;overflow-x:auto;white-space:pre;
+}
+.kw{color:var(--c-kw);}
+.st{color:var(--c-str);}
+.nm{color:var(--c-num);}
+.cm{color:var(--c-cmt);font-style:italic;}
+.fn{color:var(--c-fn);}
+.pr{color:var(--c-prop);}
+.vl{color:var(--c-val);}
+.tp{color:var(--c-type);}
+
+/* ══ CALLOUT ══ */
+.callout{
+  border-left:3px solid var(--violet);
+  background:rgba(124,106,245,0.07);
+  padding:18px 22px;margin:22px 0;border-radius:0 6px 6px 0;
+}
+.callout.cyan{border-color:var(--cyan);background:rgba(34,211,200,0.07);}
+.callout.amber{border-color:var(--amber);background:rgba(245,166,35,0.07);}
+.callout.rose{border-color:var(--rose);background:rgba(240,86,114,0.07);}
+.callout.green{border-color:var(--green);background:rgba(52,211,153,0.07);}
+.callout.warn{border-color:var(--amber);background:rgba(245,166,35,0.07);}
+
+.callout-label{
+  font-family:'DM Mono',monospace;font-size:9px;letter-spacing:3px;text-transform:uppercase;
+  color:var(--violet-l);margin-bottom:6px;
+}
+.callout.cyan .callout-label{color:var(--cyan-l);}
+.callout.amber .callout-label{color:var(--amber-l);}
+.callout.rose .callout-label{color:var(--rose-l);}
+.callout.green .callout-label{color:var(--green-l);}
+.callout.warn .callout-label{color:var(--amber-l);}
+
+.callout-text{font-size:13.5px;color:var(--text);line-height:1.7;}
+.callout-text strong{color:#fff;}
+
+/* ══ CARDS GRID ══ */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:28px 0;}
+.card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:8px;padding:22px;position:relative;overflow:hidden;
+}
+.card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:var(--violet);
+}
+.card.cyan::before{background:var(--cyan);}
+.card.amber::before{background:var(--amber);}
+.card.rose::before{background:var(--rose);}
+.card.green::before{background:var(--green);}
+
+.card-icon{font-size:22px;margin-bottom:10px;}
+.card-title{font-size:12px;font-weight:600;color:#fff;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;}
+.card-body{font-size:13px;color:var(--muted);line-height:1.65;}
+.card-body strong{color:var(--text);}
+
+/* ══ TABLE ══ */
+.tbl-wrap{margin:24px 0;overflow-x:auto;border-radius:8px;border:1px solid var(--border);}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+thead tr{background:var(--card);}
+th{
+  font-family:'DM Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;
+  padding:12px 16px;text-align:left;color:var(--muted);white-space:nowrap;
+  border-bottom:1px solid var(--border);
+}
+td{padding:11px 16px;border-bottom:1px solid var(--border);color:var(--text);vertical-align:top;line-height:1.6;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(124,106,245,0.04);}
+td strong{color:#fff;}
+td code{
+  font-family:'DM Mono',monospace;font-size:11px;
+  background:rgba(124,106,245,0.12);color:var(--violet-l);
+  padding:1px 6px;border-radius:3px;
+}
+
+.badge{
+  display:inline-block;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:1px;
+  padding:2px 8px;border-radius:3px;text-transform:uppercase;font-weight:700;
+}
+.bg-green{background:rgba(52,211,153,0.12);color:var(--green);}
+.bg-amber{background:rgba(245,166,35,0.12);color:var(--amber);}
+.bg-rose{background:rgba(240,86,114,0.12);color:var(--rose);}
+.bg-violet{background:rgba(124,106,245,0.12);color:var(--violet-l);}
+.bg-cyan{background:rgba(34,211,200,0.12);color:var(--cyan);}
+
+/* ══ DIVIDER ══ */
+.divider{
+  height:1px;background:linear-gradient(90deg,transparent,var(--border),transparent);
+  margin:80px 0 0;
+}
+
+/* ══ JOIN STRATEGY CARDS ══ */
+.join-card{
+  background:var(--card);border:1px solid var(--border);border-radius:8px;
+  margin-bottom:18px;overflow:hidden;
+}
+.join-head{
+  display:flex;align-items:center;gap:16px;
+  padding:18px 22px;
+  border-bottom:1px solid var(--border);
+  cursor:pointer;
+}
+.join-tag{
+  font-family:'DM Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;
+  padding:4px 12px;border-radius:3px;flex-shrink:0;
+}
+.join-title{font-size:14px;font-weight:600;color:#fff;}
+.join-when{font-size:12px;color:var(--muted);margin-left:auto;flex-shrink:0;}
+.join-body{padding:22px;}
+
+/* ══ RESPONSIVE ══ */
+@media(max-width:900px){
+  .hero{padding:0 28px 56px;}
+  main{padding:0 28px 80px;}
+  .sidenav{display:none;}
+  .compare{grid-template-columns:1fr;}
+  .compare-col:first-child{border-right:none;border-bottom:1px solid var(--border);}
+}
+
+/* ══ ANIMATIONS ══ */
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:translateY(0);}}
+.hero>*{animation:fadeUp 0.7s ease both;}
+.hero>*:nth-child(1){animation-delay:0.1s;}
+.hero>*:nth-child(2){animation-delay:0.25s;}
+.hero>*:nth-child(3){animation-delay:0.4s;}
+.hero>*:nth-child(4){animation-delay:0.55s;}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════ SIDENAV ══════════════════ -->
+<nav class="sidenav">
+  <a href="#kappa-lambda"><span class="nav-label">Kappa vs Lambda</span></a>
+  <a href="#liquid"><span class="nav-label">Liquid Partitioning</span></a>
+  <a href="#zorder"><span class="nav-label">Z-Order</span></a>
+  <a href="#joins"><span class="nav-label">Join Strategies</span></a>
+  <a href="#broadcast"><span class="nav-label">Broadcast Config</span></a>
+  <a href="#kafka-ckpt"><span class="nav-label">Kafka Checkpointing</span></a>
+  <a href="#schema-reg"><span class="nav-label">Schema Registry</span></a>
+</nav>
+
+<!-- ══════════════════ HERO ══════════════════ -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-dots"></div>
+  <div class="hero-badge">Data Engineering — Master Reference</div>
+  <h1>Deep<span class="acc">Dive</span></h1>
+  <div class="hero-meta">
+    <div class="hero-stat"><span class="hero-stat-n">7</span><span class="hero-stat-l">Core Topics</span></div>
+    <div class="hero-stat"><span class="hero-stat-n">Kappa·Lambda</span><span class="hero-stat-l">Architectures</span></div>
+    <div class="hero-stat"><span class="hero-stat-n">5</span><span class="hero-stat-l">Join Strategies</span></div>
+    <div class="hero-stat"><span class="hero-stat-n">Spark·Kafka·Delta</span><span class="hero-stat-l">Technologies</span></div>
+  </div>
+</section>
+
+<main>
+
+<!-- ══════════════════ 01 KAPPA VS LAMBDA ══════════════════ -->
+<section class="section" id="kappa-lambda">
+  <div class="sec-eyebrow"><span class="n">01</span>Architecture Patterns</div>
+  <div class="sec-title">Kappa vs Lambda</div>
+
+  <div class="prose">
+    <p>Both architectures solve the same problem — <strong>serving low-latency queries on recent data while also supporting high-accuracy queries on historical data</strong>. They differ fundamentally in how many processing layers they use to achieve this.</p>
+  </div>
+
+  <div class="compare">
+    <div class="compare-col">
+      <div class="compare-head">⚡ Lambda Architecture</div>
+      <ul class="clist">
+        <li><strong>Three layers:</strong> Batch layer, Speed layer, Serving layer.</li>
+        <li>Batch layer reprocesses ALL historical data periodically → most accurate views.</li>
+        <li>Speed layer processes only recent data in real-time → low latency, approximate.</li>
+        <li>Serving layer merges both views at query time.</li>
+        <li><strong>Problem:</strong> Two separate codebases for same logic. Drift between batch and stream results. High operational complexity.</li>
+        <li>Good for: High-accuracy analytics where batch correctness must override stream results.</li>
+      </ul>
+    </div>
+    <div class="compare-col">
+      <div class="compare-head">∞ Kappa Architecture</div>
+      <ul class="clist">
+        <li><strong>Single streaming layer</strong> handles everything — real-time and historical.</li>
+        <li>Historical reprocessing = replay the same stream from the beginning with a new consumer group.</li>
+        <li><strong>One codebase</strong> for all processing logic. No drift possible.</li>
+        <li>Requires a replayable log (Kafka with sufficient retention or S3-backed storage).</li>
+        <li><strong>Problem:</strong> Stateful streaming can be expensive. Not all operations are easy to express as streams.</li>
+        <li>Good for: Event-driven systems where stream semantics naturally fit the domain.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="dbox">
+    <div class="dbox-head violet">// Lambda Architecture — Data Flow</div>
+    <div class="dbox-body"><span class="dw">DATA SOURCE</span>  <span class="dd">→</span>  <span class="da">Kafka / Event Bus</span>
+      <span class="dd">│</span>
+      <span class="dd">├──────────────────────────────────────</span>
+      <span class="dd">│</span>                                      <span class="dd">│</span>
+  <span class="dv">BATCH LAYER</span>                          <span class="dc">SPEED LAYER</span>
+  <span class="da">(Spark Batch / Hive)</span>                  <span class="da">(Spark Streaming / Flink)</span>
+  <span class="da">reprocesses everything</span>                <span class="da">processes last N minutes</span>
+  <span class="da">hours of latency</span>                      <span class="da">seconds of latency</span>
+  <span class="da">most accurate</span>                         <span class="da">approximate / partial</span>
+      <span class="dd">│</span>                                      <span class="dd">│</span>
+  <span class="dam">Batch Views</span>                           <span class="dam">Real-time Views</span>
+      <span class="dd">│</span>                                      <span class="dd">│</span>
+      <span class="dd">└────────────────┬─────────────────────┘</span>
+                       <span class="dd">↓</span>
+                <span class="dw">SERVING LAYER</span>
+           <span class="da">merges batch + real-time views</span>
+           <span class="da">query results = batch + delta</span>
+    </div>
+  </div>
+
+  <div class="dbox">
+    <div class="dbox-head cyan">// Kappa Architecture — Data Flow</div>
+    <div class="dbox-body"><span class="dw">DATA SOURCE</span>  <span class="dd">→</span>  <span class="dc">Kafka</span>  <span class="da">(long retention — days/weeks)</span>
+
+  <span class="dc">SINGLE STREAMING LAYER</span>  <span class="da">(Spark Structured Streaming / Flink)</span>
+
+  <span class="da">┌─ Real-time query:</span>  <span class="dc">consumer-group-A</span>  <span class="da">reads from "latest"</span>
+  <span class="da">│</span>
+  <span class="da">├─ Reprocessing:     </span>  <span class="dc">consumer-group-B</span>  <span class="da">reads from "earliest" (replay)</span>
+  <span class="da">│</span>
+  <span class="da">└─ Bug-fix replay:   </span>  <span class="dc">consumer-group-C</span>  <span class="da">reads from specific timestamp</span>
+
+  <span class="dw">ONE CODEBASE</span>  <span class="dd">→</span>  <span class="dg">same logic for all three</span>  <span class="dd">→</span>  <span class="dam">Serving Layer</span>
+    </div>
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Dimension</th><th>Lambda</th><th>Kappa</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Code complexity</strong></td><td>High — two separate pipelines</td><td>Low — single pipeline</td></tr>
+        <tr><td><strong>Correctness</strong></td><td>Very high (batch layer corrects errors)</td><td>High (if stream logic is correct)</td></tr>
+        <tr><td><strong>Reprocessing cost</strong></td><td>High (full batch recompute)</td><td>Medium (replay Kafka stream)</td></tr>
+        <tr><td><strong>Infrastructure</strong></td><td>Complex (batch + stream + serving)</td><td>Simpler (stream + serving)</td></tr>
+        <tr><td><strong>Latency</strong></td><td>Seconds (speed layer)</td><td>Seconds to ms (stream layer)</td></tr>
+        <tr><td><strong>Best fit</strong></td><td>Complex ETL, regulatory reporting</td><td>Event-driven apps, IoT, fintech</td></tr>
+        <tr><td><strong>Modern trend</strong></td><td>Being replaced by Kappa + Delta Lake</td><td>Growing adoption (streaming-first)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout amber">
+    <div class="callout-label">Modern Alternative — Kappa + Delta Lake</div>
+    <div class="callout-text">Many teams now use <strong>Kappa + Delta Lake</strong> (or Apache Iceberg/Hudi) as a unified approach. Streaming writes to Delta (ACID, time-travel, schema evolution). Historical reprocessing uses Delta's time-travel to reprocess a specific version. No separate batch layer needed — Delta's transaction log plays the role of the immutable log.</div>
+  </div>
+</section>
+
+<!-- ══════════════════ 02 LIQUID PARTITIONING ══════════════════ -->
+<div class="divider"></div>
+<section class="section" id="liquid">
+  <div class="sec-eyebrow cyan"><span class="n">02</span>Delta Lake / PySpark</div>
+  <div class="sec-title">Liquid Clustering</div>
+
+  <div class="prose cyan">
+    <p>Liquid Clustering (often called "liquid partitioning") is a <strong>Delta Lake feature</strong> introduced in Databricks Runtime 13.3 that replaces traditional Hive-style partitioning and Z-Order for most use cases. It provides <em>automatic, adaptive file clustering</em> that reorganises data incrementally without needing a full table rewrite.</p>
+  </div>
+
+  <div class="callout cyan">
+    <div class="callout-label">The Problem it Solves</div>
+    <div class="callout-text">Traditional <code>partitionBy("date")</code> is static — chosen at table creation and expensive to change. High-cardinality partition columns create millions of small files. Z-Order must be re-applied manually after each large write. <strong>Liquid Clustering solves all three problems.</strong></div>
+  </div>
+
+  <div class="dbox">
+    <div class="dbox-head cyan">// Traditional vs Liquid Clustering</div>
+    <div class="dbox-body"><span class="da">TRADITIONAL PARTITIONING</span>
+  <span class="dc">partitionBy("country", "date")</span>
+  <span class="dd">├─ country=US/</span>
+  <span class="dd">│    ├─ date=2024-01-01/  part-001.parquet  (maybe 10KB — tiny!)</span>
+  <span class="dd">│    ├─ date=2024-01-02/  part-001.parquet</span>
+  <span class="dd">│    └─ date=2024-01-03/  ...</span>
+  <span class="dd">├─ country=IN/</span>
+  <span class="dd">│    └─ date=2024-01-01/  ...</span>
+  <span class="dd">└─ ... (millions of tiny files for high-cardinality date)</span>
+  <span class="dr">Problem: partition explosion, slow listing, hard to change schema</span>
+
+<span class="da">LIQUID CLUSTERING</span>
+  <span class="dc">CLUSTER BY (country, date)</span>
+  <span class="dd">├─ part-000.parquet  (128 MB, contains clustered data for country+date range)</span>
+  <span class="dd">├─ part-001.parquet  (128 MB, next cluster range)</span>
+  <span class="dd">└─ part-002.parquet  ...</span>
+  <span class="dg">Benefit: optimal file sizes, no directory explosion, change clustering columns anytime</span>
+    </div>
+  </div>
+
+  <div class="code cyan">
+    <div class="code-hd">PySpark — Enable Liquid Clustering</div>
+    <div class="code-bd"><span class="cm"># Create table with Liquid Clustering (Delta Lake 3.0 / DBR 13.3+)</span>
+<span class="fn">spark</span>.sql(<span class="st">"""
+  CREATE TABLE events
+  USING DELTA
+  CLUSTER BY (event_date, user_id)      -- clustering columns
+  AS SELECT * FROM raw_events
+"""</span>)
+
+<span class="cm"># On existing table — add clustering (no full rewrite needed)</span>
+<span class="fn">spark</span>.sql(<span class="st">"ALTER TABLE events CLUSTER BY (event_date, user_id)"</span>)
+
+<span class="cm"># Write data normally — clustering happens incrementally</span>
+df.<span class="fn">write</span>.<span class="fn">format</span>(<span class="st">"delta"</span>).<span class="fn">mode</span>(<span class="st">"append"</span>).<span class="fn">saveAsTable</span>(<span class="st">"events"</span>)
+
+<span class="cm"># Trigger explicit clustering optimization (runs incrementally)</span>
+<span class="fn">spark</span>.sql(<span class="st">"OPTIMIZE events"</span>)           <span class="cm"># clusters only files that need it</span>
+
+<span class="cm"># Query — Spark uses clustering stats to skip irrelevant files</span>
+<span class="fn">spark</span>.sql(<span class="st">"""
+  SELECT * FROM events
+  WHERE event_date = '2024-06-01'       -- file skipping via clustering stats
+  AND user_id = 'u_12345'
+"""</span>)
+    </div>
+  </div>
+
+  <div class="sec-eyebrow cyan" style="margin-top:36px;font-size:11px;"><span class="n" style="width:auto;height:auto;background:none;border:none;color:var(--cyan-l);">→</span>When to Use Liquid Clustering</div>
+  <div class="cards">
+    <div class="card cyan">
+      <div class="card-icon">🔀</div>
+      <div class="card-title">High-Cardinality Columns</div>
+      <div class="card-body">Columns like <strong>user_id, device_id, transaction_id</strong> that have millions of distinct values — traditional partitioning creates too many directories.</div>
+    </div>
+    <div class="card cyan">
+      <div class="card-icon">🔄</div>
+      <div class="card-title">Evolving Query Patterns</div>
+      <div class="card-body">When your filter columns <strong>change over time</strong>. Liquid lets you change clustering columns with <code>ALTER TABLE</code> without a full rewrite.</div>
+    </div>
+    <div class="card cyan">
+      <div class="card-icon">📝</div>
+      <div class="card-title">Frequent Incremental Writes</div>
+      <div class="card-body">Streaming or micro-batch pipelines with <strong>continuous small appends</strong>. Liquid clusters incrementally — no manual OPTIMIZE + ZORDER needed after every batch.</div>
+    </div>
+    <div class="card cyan">
+      <div class="card-icon">🗂️</div>
+      <div class="card-title">Multi-Column Filtering</div>
+      <div class="card-body">Queries that filter on <strong>2–4 columns simultaneously</strong> without a clear "primary" partition column. Liquid handles multi-dimensional clustering natively.</div>
+    </div>
+  </div>
+
+  <div class="callout">
+    <div class="callout-label">Liquid vs Traditional — Decision Guide</div>
+    <div class="callout-text">
+      Use <strong>traditional partitioning</strong> when: partition column has very low cardinality (&lt;1000 values), all queries always filter on that column, and you need directory-level partition pruning for non-Delta readers.<br><br>
+      Use <strong>Liquid Clustering</strong> when: any of the above doesn't hold, you use Delta Lake, or you want simplified operations. It is the <strong>recommended default</strong> for new Delta tables on Databricks.
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ 03 Z-ORDER ══════════════════ -->
+<div class="divider"></div>
+<section class="section" id="zorder">
+  <div class="sec-eyebrow amber"><span class="n">03</span>Delta Lake Optimization</div>
+  <div class="sec-title">Z-Order Clustering</div>
+
+  <div class="prose amber">
+    <p>Z-Order is a <strong>multi-dimensional data locality technique</strong> used by Delta Lake's <code>OPTIMIZE</code> command. It reorganises data in Parquet files so that rows with similar values across multiple columns are stored physically close together on disk — maximising file-level data skipping when querying on those columns.</p>
+  </div>
+
+  <div class="dbox">
+    <div class="dbox-head amber">// How Z-Order Works — Space-Filling Curve</div>
+    <div class="dbox-body"><span class="da">Traditional row ordering (by insertion order):</span>
+<span class="dd">Row</span> <span class="dam">date</span>          <span class="dam">region</span>    <span class="da">→ rows scattered randomly</span>
+<span class="dd">1   </span><span class="dam">2024-01-03</span>    <span class="dam">EU</span>
+<span class="dd">2   </span><span class="dam">2024-01-01</span>    <span class="dam">US</span>
+<span class="dd">3   </span><span class="dam">2024-01-01</span>    <span class="dam">APAC</span>
+<span class="dd">4   </span><span class="dam">2024-01-02</span>    <span class="dam">US</span>
+<span class="dd">5   </span><span class="dam">2024-01-03</span>    <span class="dam">APAC</span>
+
+<span class="da">After OPTIMIZE ZORDER BY (date, region):</span>
+<span class="dd">Row</span> <span class="dam">date</span>          <span class="dam">region</span>    <span class="da">→ rows nearby in Z-curve space</span>
+<span class="dd">1   </span><span class="dam">2024-01-01</span>    <span class="dam">APAC</span>    <span class="dd">╮</span>
+<span class="dd">2   </span><span class="dam">2024-01-01</span>    <span class="dam">EU</span>      <span class="dd">├─ FILE-001.parquet  (similar date+region)</span>
+<span class="dd">3   </span><span class="dam">2024-01-01</span>    <span class="dam">US</span>      <span class="dd">╯</span>
+<span class="dd">4   </span><span class="dam">2024-01-02</span>    <span class="dam">APAC</span>    <span class="dd">╮</span>
+<span class="dd">5   </span><span class="dam">2024-01-02</span>    <span class="dam">US</span>      <span class="dd">╰─ FILE-002.parquet</span>
+
+<span class="dg">Result: query WHERE date='2024-01-01' reads FILE-001 only → skips FILE-002</span>
+<span class="dg">Without Z-Order: must scan ALL files (no locality guarantee)</span>
+    </div>
+  </div>
+
+  <div class="code amber">
+    <div class="code-hd">PySpark — Z-Order Usage</div>
+    <div class="code-bd"><span class="cm"># OPTIMIZE + ZORDER — rewrites files with co-location</span>
+<span class="fn">spark</span>.sql(<span class="st">"""
+  OPTIMIZE events
+  ZORDER BY (event_date, region)
+"""</span>)
+
+<span class="cm"># With partition predicate — Z-Order only a subset</span>
+<span class="fn">spark</span>.sql(<span class="st">"""
+  OPTIMIZE events
+  WHERE event_date >= '2024-01-01'
+  ZORDER BY (user_id, product_id)
+"""</span>)
+
+<span class="cm"># Queries now benefit from file skipping</span>
+<span class="fn">spark</span>.sql(<span class="st">"""
+  SELECT COUNT(*) FROM events
+  WHERE event_date = '2024-06-01' AND region = 'US'
+"""</span>)
+<span class="cm"># Spark reads Delta stats (min/max per column per file)</span>
+<span class="cm"># and skips files where date/region can't match → massive I/O savings</span>
+    </div>
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Feature</th><th>Z-Order</th><th>Liquid Clustering</th></tr></thead>
+      <tbody>
+        <tr><td><strong>How it runs</strong></td><td>Manual <code>OPTIMIZE ZORDER</code> command</td><td>Automatic during <code>OPTIMIZE</code></td></tr>
+        <tr><td><strong>Incremental?</strong></td><td>No — rewrites all affected files</td><td>Yes — only clusters new/changed files</td></tr>
+        <tr><td><strong>Change columns?</strong></td><td>Must rewrite entire table</td><td><code>ALTER TABLE ... CLUSTER BY</code></td></tr>
+        <tr><td><strong>Best for</strong></td><td>Infrequently updated large tables</td><td>Streaming, frequent writes</td></tr>
+        <tr><td><strong>Availability</strong></td><td>Delta Lake open source + Databricks</td><td>Delta Lake 3.0 / DBR 13.3+</td></tr>
+        <tr><td><strong>File skipping</strong></td><td>Good (relies on Delta stats)</td><td>Better (enhanced with clustering stats)</td></tr>
+        <tr><td><strong>Recommendation</strong></td><td>Legacy / OSS Delta</td><td><span class="badge bg-green">Preferred for new tables</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ══════════════════ 04 JOIN STRATEGIES ══════════════════ -->
+<div class="divider"></div>
+<section class="section" id="joins">
+  <div class="sec-eyebrow rose"><span class="n">04</span>Spark SQL Engine</div>
+  <div class="sec-title">Join Strategies</div>
+
+  <div class="prose rose">
+    <p>Spark chooses a join strategy based on table sizes, available statistics, and configuration. Understanding each strategy helps you <em>write faster queries and avoid common pitfalls</em> like accidental shuffle joins on large tables.</p>
+  </div>
+
+  <!-- Broadcast Hash Join -->
+  <div class="join-card">
+    <div class="join-head">
+      <span class="join-tag" style="background:rgba(52,211,153,0.12);color:var(--green);">Fastest</span>
+      <span class="join-title">01 — Broadcast Hash Join (BHJ)</span>
+      <span class="join-when">Small + Large table</span>
+    </div>
+    <div class="join-body">
+      <div class="prose">
+        <p>The smaller table is <strong>broadcast</strong> (sent entirely) to every executor. Each executor then builds a hash table from it and probes it locally with rows from the larger table. <em>No shuffle required.</em></p>
+      </div>
+      <div class="dbox" style="margin-top:16px;">
+        <div class="dbox-head green">// BHJ Data Flow</div>
+        <div class="dbox-body"><span class="dg">Small Table (countries, 2MB)</span>  <span class="dd">→</span>  <span class="da">broadcast to ALL executors</span>
+<span class="da">Each executor has full copy in memory → hash table built locally</span>
+
+<span class="dr">Large Table (events, 500GB)</span>  <span class="dd">→</span>  <span class="da">read in parallel, NO SHUFFLE</span>
+<span class="da">Each partition probes local hash table</span>  <span class="dd">→</span>  <span class="dg">result</span>
+        </div>
+      </div>
+      <div class="code green">
+        <div class="code-hd">PySpark — Broadcast Join</div>
+        <div class="code-bd"><span class="kw">from</span> pyspark.sql.functions <span class="kw">import</span> broadcast
+
+<span class="cm"># Explicit broadcast hint</span>
+result = large_df.<span class="fn">join</span>(<span class="fn">broadcast</span>(small_df), <span class="st">"country_id"</span>)
+
+<span class="cm"># Automatic — if small_df size < spark.sql.autoBroadcastJoinThreshold</span>
+<span class="cm"># Default threshold: 10MB</span>
+result = large_df.<span class="fn">join</span>(small_df, <span class="st">"country_id"</span>)
+
+<span class="cm"># Check if broadcast was used — look at the query plan</span>
+result.<span class="fn">explain</span>(<span class="st">"formatted"</span>)  <span class="cm"># look for "BroadcastHashJoin"</span>
+        </div>
+      </div>
+      <div class="callout green">
+        <div class="callout-label">When to Use</div>
+        <div class="callout-text"><strong>One table is small (&lt;few hundred MB after filtering)</strong>. Dimension tables, lookup tables, config tables. Most impactful optimization available — eliminates the shuffle entirely. Not suitable if "small" table is actually large (causes OOM on drivers/executors).</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shuffle Hash Join -->
+  <div class="join-card">
+    <div class="join-head">
+      <span class="join-tag" style="background:rgba(34,211,200,0.12);color:var(--cyan);">Medium</span>
+      <span class="join-title">02 — Shuffle Hash Join (SHJ)</span>
+      <span class="join-when">Medium tables, no sort</span>
+    </div>
+    <div class="join-body">
+      <div class="prose">
+        <p>Both tables are <strong>shuffled by join key hash</strong> so matching keys land on the same partition. The smaller side of each partition pair builds a hash table, the larger side probes it. Requires enough memory to hold the smaller partition's hash table.</p>
+      </div>
+      <div class="code cyan">
+        <div class="code-hd">PySpark — Force Shuffle Hash Join</div>
+        <div class="code-bd"><span class="cm"># Force Shuffle Hash Join via hint</span>
+result = df1.<span class="fn">hint</span>(<span class="st">"shuffle_hash"</span>).<span class="fn">join</span>(df2, <span class="st">"key"</span>)
+
+<span class="cm"># Disable Sort-Merge to prefer Shuffle Hash</span>
+<span class="fn">spark</span>.conf.<span class="fn">set</span>(<span class="st">"spark.sql.join.preferSortMergeJoin"</span>, <span class="st">"false"</span>)
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sort Merge Join -->
+  <div class="join-card">
+    <div class="join-head">
+      <span class="join-tag" style="background:rgba(245,166,35,0.12);color:var(--amber);">Default Large</span>
+      <span class="join-title">03 — Sort-Merge Join (SMJ)</span>
+      <span class="join-when">Large + Large tables</span>
+    </div>
+    <div class="join-body">
+      <div class="prose">
+        <p>Both tables are <strong>shuffled by join key</strong>, then <strong>sorted within each partition</strong>, then merged by walking both sorted arrays simultaneously. Handles arbitrarily large tables — no need to fit either side in memory. Default for large-large joins.</p>
+      </div>
+      <div class="dbox" style="margin-top:16px;">
+        <div class="dbox-head amber">// Sort-Merge Join Flow</div>
+        <div class="dbox-body"><span class="dam">Table A (500GB)</span>  <span class="dd">→</span>  <span class="da">shuffle by key hash</span>  <span class="dd">→</span>  <span class="da">sort within partitions</span>
+<span class="dam">Table B (300GB)</span>  <span class="dd">→</span>  <span class="da">shuffle by key hash</span>  <span class="dd">→</span>  <span class="da">sort within partitions</span>
+                                                               <span class="dd">↓</span>
+                                    <span class="dg">merge-walk: pointer on each side</span>
+                                    <span class="dg">advance smaller key, emit matches</span>
+        </div>
+      </div>
+      <div class="code amber">
+        <div class="code-hd">PySpark — Sort-Merge Join</div>
+        <div class="code-bd"><span class="cm"># Default for large tables — no hint needed usually</span>
+result = orders_df.<span class="fn">join</span>(transactions_df, <span class="st">"order_id"</span>)
+
+<span class="cm"># Force SMJ via hint</span>
+result = df1.<span class="fn">hint</span>(<span class="st">"merge"</span>).<span class="fn">join</span>(df2, <span class="st">"key"</span>)
+
+<span class="cm"># Pre-bucketing — pre-sort data to avoid shuffle in repeated SMJ</span>
+orders_df.<span class="fn">write</span>.<span class="fn">bucketBy</span>(<span class="nm">200</span>, <span class="st">"order_id"</span>).<span class="fn">saveAsTable</span>(<span class="st">"orders_bucketed"</span>)
+transactions_df.<span class="fn">write</span>.<span class="fn">bucketBy</span>(<span class="nm">200</span>, <span class="st">"order_id"</span>).<span class="fn">saveAsTable</span>(<span class="st">"txn_bucketed"</span>)
+<span class="cm"># Join now skips shuffle entirely (data already co-partitioned)</span>
+spark.<span class="fn">table</span>(<span class="st">"orders_bucketed"</span>).<span class="fn">join</span>(spark.<span class="fn">table</span>(<span class="st">"txn_bucketed"</span>), <span class="st">"order_id"</span>)
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Broadcast Nested Loop -->
+  <div class="join-card">
+    <div class="join-head">
+      <span class="join-tag" style="background:rgba(240,86,114,0.12);color:var(--rose);">Avoid</span>
+      <span class="join-title">04 — Broadcast Nested Loop Join (BNLJ)</span>
+      <span class="join-when">Non-equi joins, no join key</span>
+    </div>
+    <div class="join-body">
+      <div class="prose">
+        <p>Used when there is <strong>no equi-join condition</strong> (e.g., range joins, cross joins, or joins with only inequality predicates). Broadcasts the smaller table and performs a nested loop scan. O(n×m) complexity — extremely slow for large tables.</p>
+      </div>
+      <div class="code rose">
+        <div class="code-hd">PySpark — BNLJ Example (Range Join)</div>
+        <div class="code-bd"><span class="cm"># Range join — no equi condition → triggers BNLJ</span>
+result = events_df.<span class="fn">join</span>(
+    windows_df,
+    (events_df.ts >= windows_df.start) & (events_df.ts &lt; windows_df.end)
+)
+
+<span class="cm"># ⚠️ Check plan for "BroadcastNestedLoopJoin" — if tables are large, this is slow</span>
+result.<span class="fn">explain</span>()
+
+<span class="cm"># Better: use range join hint in Databricks (optimized range join)</span>
+result = events_df.<span class="fn">hint</span>(<span class="st">"range_join"</span>, <span class="nm">10</span>).<span class="fn">join</span>(windows_df, ...)
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cartesian / Cross Join -->
+  <div class="join-card">
+    <div class="join-head">
+      <span class="join-tag" style="background:rgba(240,86,114,0.2);color:var(--rose);">Danger</span>
+      <span class="join-title">05 — Cartesian / Cross Join</span>
+      <span class="join-when">Every row × every row</span>
+    </div>
+    <div class="join-body">
+      <div class="prose">
+        <p>Produces every combination of rows from both tables. Result size = N × M rows. <strong>Almost never intentional</strong> — usually a bug (forgotten join condition). Spark requires explicit <code>crossJoin()</code> or enabling the config to prevent accidental use.</p>
+      </div>
+      <div class="code rose">
+        <div class="code-hd">PySpark — Cross Join (use with extreme caution)</div>
+        <div class="code-bd"><span class="cm"># Must explicitly enable cross joins or use crossJoin()</span>
+<span class="fn">spark</span>.conf.<span class="fn">set</span>(<span class="st">"spark.sql.crossJoin.enabled"</span>, <span class="st">"true"</span>)
+
+<span class="cm"># Legitimate use: small reference table × all rows</span>
+result = df.<span class="fn">crossJoin</span>(small_config_df)  <span class="cm"># OK if small_config_df has 1-2 rows</span>
+
+<span class="cm"># 1M rows × 1M rows = 1 TRILLION rows → cluster crash</span>
+<span class="cm"># Always verify join conditions before running</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tbl-wrap" style="margin-top:28px;">
+    <table>
+      <thead><tr><th>Strategy</th><th>Shuffle?</th><th>Sort?</th><th>Memory req</th><th>Best when</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Broadcast Hash</strong></td><td><span class="badge bg-green">No</span></td><td><span class="badge bg-green">No</span></td><td>Small table fits in mem</td><td>One side &lt; threshold</td></tr>
+        <tr><td><strong>Shuffle Hash</strong></td><td><span class="badge bg-amber">Yes</span></td><td><span class="badge bg-green">No</span></td><td>Smaller partition fits</td><td>Medium tables, skewed data</td></tr>
+        <tr><td><strong>Sort-Merge</strong></td><td><span class="badge bg-amber">Yes</span></td><td><span class="badge bg-amber">Yes</span></td><td>Low (streaming merge)</td><td>Both tables large</td></tr>
+        <tr><td><strong>Broadcast Nested Loop</strong></td><td><span class="badge bg-green">No</span></td><td><span class="badge bg-green">No</span></td><td>Small table in mem</td><td>Non-equi joins only</td></tr>
+        <tr><td><strong>Cartesian</strong></td><td><span class="badge bg-rose">No</span></td><td><span class="badge bg-green">No</span></td><td>Extreme</td><td>Almost never</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ══════════════════ 05 BROADCAST CONFIG ══════════════════ -->
+<div class="divider"></div>
+<section class="section" id="broadcast">
+  <div class="sec-eyebrow green"><span class="n">05</span>Spark Tuning</div>
+  <div class="sec-title">Broadcast Join Size — Can You Change It?</div>
+
+  <div class="prose green">
+    <p><strong>Yes, absolutely.</strong> The broadcast join threshold is controlled by <code>spark.sql.autoBroadcastJoinThreshold</code>, which defaults to <em>10 MB</em>. This is often far too conservative for modern clusters with GBs of executor memory.</p>
+  </div>
+
+  <div class="code green">
+    <div class="code-hd">All Ways to Control Broadcast Join Threshold</div>
+    <div class="code-bd"><span class="cm">## ── 1. Session-level (most common) ──</span>
+<span class="fn">spark</span>.conf.<span class="fn">set</span>(<span class="st">"spark.sql.autoBroadcastJoinThreshold"</span>, <span class="nm">100</span> * <span class="nm">1024</span> * <span class="nm">1024</span>)  <span class="cm"># 100 MB</span>
+
+<span class="cm">## ── 2. spark-defaults.conf (cluster default) ──</span>
+spark.sql.autoBroadcastJoinThreshold = <span class="nm">104857600</span>    <span class="cm"># 100 MB in bytes</span>
+
+<span class="cm">## ── 3. SQL syntax ──</span>
+<span class="fn">spark</span>.sql(<span class="st">"SET spark.sql.autoBroadcastJoinThreshold = 104857600"</span>)
+
+<span class="cm">## ── 4. Disable automatic broadcast entirely ──</span>
+<span class="fn">spark</span>.conf.<span class="fn">set</span>(<span class="st">"spark.sql.autoBroadcastJoinThreshold"</span>, <span class="nm">-1</span>)  <span class="cm"># -1 = disabled</span>
+
+<span class="cm">## ── 5. Force broadcast regardless of threshold (explicit hint) ──</span>
+<span class="kw">from</span> pyspark.sql.functions <span class="kw">import</span> broadcast
+result = big_df.<span class="fn">join</span>(<span class="fn">broadcast</span>(medium_df), <span class="st">"key"</span>)
+<span class="cm"># Hint bypasses threshold — broadcasts even if table > threshold</span>
+<span class="cm"># WARNING: will OOM if medium_df is actually too large</span>
+
+<span class="cm">## ── 6. Prevent broadcast for specific table (anti-hint) ──</span>
+result = big_df.<span class="fn">join</span>(medium_df.<span class="fn">hint</span>(<span class="st">"shuffle_merge"</span>), <span class="st">"key"</span>)
+    </div>
+  </div>
+
+  <div class="cards" style="margin-top:24px;">
+    <div class="card green">
+      <div class="card-icon">📏</div>
+      <div class="card-title">Default: 10 MB</div>
+      <div class="card-body">Often too low. A 50 MB dimension table with <strong>8 GB executor memory</strong> is easily broadcastable. Raise to 100–200 MB for typical production clusters.</div>
+    </div>
+    <div class="card green">
+      <div class="card-icon">⚠️</div>
+      <div class="card-title">OOM Risk</div>
+      <div class="card-body">Broadcast table must fit in <strong>each executor's memory</strong>. If threshold is set too high and the table is larger than available memory → executor OOM. Check <code>spark.executor.memory</code> first.</div>
+    </div>
+    <div class="card green">
+      <div class="card-icon">📡</div>
+      <div class="card-title">Driver Collects First</div>
+      <div class="card-body">The driver <strong>collects the entire broadcast table</strong> first, then sends it to all executors. Driver memory (<code>spark.driver.memory</code>) must also be large enough to hold it temporarily.</div>
+    </div>
+    <div class="card green">
+      <div class="card-icon">🔍</div>
+      <div class="card-title">Verify via Explain</div>
+      <div class="card-body">Always verify broadcast was used: <code>df.explain("formatted")</code>. Look for <code>BroadcastHashJoin</code> or <code>BroadcastExchange</code> in the physical plan.</div>
+    </div>
+  </div>
+
+  <div class="callout warn">
+    <div class="callout-label">⚠ Common Mistake</div>
+    <div class="callout-text">Spark estimates table size from <strong>statistics</strong>. If statistics are stale or missing (no <code>ANALYZE TABLE</code> run), Spark may underestimate a table's size and fail to broadcast it, or overestimate and try to broadcast something too large. Run <code>ANALYZE TABLE t COMPUTE STATISTICS FOR ALL COLUMNS</code> to refresh stats, or use explicit <code>broadcast()</code> hint when you know the size.</div>
+  </div>
+</section>
+
+<!-- ══════════════════ 06 KAFKA CHECKPOINTING ══════════════════ -->
+<div class="divider"></div>
+<section class="section" id="kafka-ckpt">
+  <div class="sec-eyebrow"><span class="n">06</span>Apache Kafka Internals</div>
+  <div class="sec-title">Kafka Checkpointing — Where & How</div>
+
+  <div class="prose">
+    <p>Kafka's "checkpointing" refers to <strong>consumer offset tracking</strong> — recording how far each consumer group has read in each partition. Unlike Spark (which stores offsets in files), Kafka stores offsets in a <em>special internal topic</em> and on broker disk.</p>
+  </div>
+
+  <div class="dbox">
+    <div class="dbox-head violet">// Kafka Offset Storage Architecture</div>
+    <div class="dbox-body"><span class="dw">WHERE KAFKA STORES OFFSETS</span>
+
+<span class="dv">1. __consumer_offsets Topic</span>  <span class="da">(primary storage)</span>
+   <span class="dd">├─</span> Internal Kafka topic with <span class="nm">50</span> partitions (default)
+   <span class="dd">├─</span> Each record = <span class="da">(groupId, topic, partition)</span> <span class="dd">→</span> <span class="dam">committed_offset</span>
+   <span class="dd">├─</span> Log-compacted: only latest offset per key retained
+   <span class="dd">├─</span> Replicated across brokers (replication factor = 3 default)
+   <span class="dd">└─</span> Managed by the <span class="dg">Group Coordinator</span> broker
+
+<span class="dv">2. Broker Disk</span>  <span class="da">(recovery / checkpoint files)</span>
+   <span class="dd">├─</span> <span class="ds">/kafka-logs/__consumer_offsets-{0..49}/</span>
+   <span class="dd">│    ├─</span> <span class="da">00000000000000000000.log</span>   <span class="dd">(segment files)</span>
+   <span class="dd">│    ├─</span> <span class="da">00000000000000000000.index</span>
+   <span class="dd">│    └─</span> <span class="da">00000000000000000000.timeindex</span>
+   <span class="dd">└─</span> <span class="ds">/kafka-logs/{topic}-{partition}/</span>
+        <span class="dd">└─</span> <span class="da">recovery-point-offset-checkpoint</span>  <span class="dd">(last stable offset on disk)</span>
+        <span class="dd">└─</span> <span class="da">replication-offset-checkpoint</span>      <span class="dd">(last replicated offset)</span>
+
+<span class="dv">3. ZooKeeper</span>  <span class="da">(legacy — pre Kafka 0.9, still used for broker metadata in older setups)</span>
+   <span class="dd">└─</span> <span class="ds">/consumers/{group}/offsets/{topic}/{partition}</span>
+      <span class="da">→ Deprecated. Do NOT rely on ZK offsets in modern Kafka.</span>
+    </div>
+  </div>
+
+  <div class="dbox">
+    <div class="dbox-head violet">// Offset Commit Lifecycle</div>
+    <div class="dbox-body"><span class="da">CONSUMER</span>                    <span class="da">GROUP COORDINATOR BROKER</span>         <span class="da">__consumer_offsets</span>
+
+<span class="nm">1.</span> <span class="dc">poll()</span>                     <span class="dd">────────────────────────→</span>
+   <span class="da">fetch records offset 100-200</span>
+
+<span class="nm">2.</span> <span class="da">process records...</span>
+
+<span class="nm">3.</span> <span class="dc">commitSync(offset=201)</span>      <span class="dd">────────────────────────→</span>
+                              <span class="da">validate, write to topic  </span><span class="dd">──────────→</span>
+                              <span class="da">ack commit success        </span><span class="dg">persisted!</span>
+                              <span class="dd">←────────────────────────</span>
+
+<span class="nm">4.</span> <span class="da">CRASH — consumer dies</span>
+
+<span class="nm">5.</span> <span class="da">NEW consumer joins group</span>
+   <span class="da">rebalance triggered</span>
+
+<span class="nm">6.</span> <span class="dc">OffsetFetch request</span>         <span class="dd">────────────────────────→</span>
+   <span class="da">what's committed offset?</span>
+                              <span class="da">read from __consumer_offsets</span>
+                              <span class="da">return: 201               </span><span class="dd">←────────────────────────</span>
+
+<span class="nm">7.</span> <span class="da">resume from offset 201 →</span> <span class="dg">no data loss</span>
+    </div>
+  </div>
+
+  <div class="code">
+    <div class="code-hd">Kafka Consumer — Manual vs Auto Offset Commit</div>
+    <div class="code-bd"><span class="kw">from</span> kafka <span class="kw">import</span> KafkaConsumer
+
+<span class="cm">## ── AUTO COMMIT (at-least-once, risky) ──</span>
+consumer = <span class="fn">KafkaConsumer</span>(
+    <span class="st">'my-topic'</span>,
+    <span class="pr">bootstrap_servers</span>=<span class="st">'broker:9092'</span>,
+    <span class="pr">group_id</span>=<span class="st">'my-group'</span>,
+    <span class="pr">enable_auto_commit</span>=<span class="kw">True</span>,          <span class="cm"># commits every auto.commit.interval.ms</span>
+    <span class="pr">auto_commit_interval_ms</span>=<span class="nm">5000</span>,     <span class="cm"># every 5 seconds</span>
+    <span class="pr">auto_offset_reset</span>=<span class="st">'latest'</span>
+)
+<span class="cm"># Risk: if crash between commit and processing, offsets are lost</span>
+
+<span class="cm">## ── MANUAL COMMIT (exactly-once / at-least-once control) ──</span>
+consumer = <span class="fn">KafkaConsumer</span>(
+    <span class="st">'my-topic'</span>,
+    <span class="pr">bootstrap_servers</span>=<span class="st">'broker:9092'</span>,
+    <span class="pr">group_id</span>=<span class="st">'my-group'</span>,
+    <span class="pr">enable_auto_commit</span>=<span class="kw">False</span>          <span class="cm"># YOU control when to commit</span>
+)
+
+<span class="kw">for</span> message <span class="kw">in</span> consumer:
+    <span class="fn">process</span>(message)                   <span class="cm"># do your work first</span>
+    consumer.<span class="fn">commit</span>()                  <span class="cm"># commit AFTER successful processing</span>
+    <span class="cm"># If crash before commit → re-process from last committed offset</span>
+    <span class="cm"># (at-least-once: possible duplicate, but no loss)</span>
+
+<span class="cm">## ── SPECIFIC OFFSET COMMIT ──</span>
+consumer.<span class="fn">commit</span>({
+    <span class="fn">TopicPartition</span>(<span class="st">'my-topic'</span>, <span class="nm">0</span>): <span class="fn">OffsetAndMetadata</span>(<span class="nm">501</span>)
+})
+    </div>
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Checkpoint File</th><th>Location on Broker</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td><code>recovery-point-offset-checkpoint</code></td><td><code>log.dirs/{topic}-{partition}/</code></td><td>Last offset flushed to disk. Used after unclean shutdown to know where to replay from.</td></tr>
+        <tr><td><code>replication-offset-checkpoint</code></td><td><code>log.dirs/</code></td><td>High watermark for each partition replica — last offset fully replicated to all ISR replicas.</td></tr>
+        <tr><td><code>log-start-offset-checkpoint</code></td><td><code>log.dirs/</code></td><td>Earliest available offset after log deletion (retention cleanup).</td></tr>
+        <tr><td><code>__consumer_offsets</code> topic</td><td>Kafka internal topic (replicated)</td><td>All committed consumer group offsets. Compacted, durable, replicated.</td></tr>
+        <tr><td>Spark checkpoint dir</td><td>HDFS / S3 / ADLS (external)</td><td>Spark-managed offsets (not in Kafka). Used only by Spark Structured Streaming.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout">
+    <div class="callout-label">Key Insight — Kafka vs Spark Offset Storage</div>
+    <div class="callout-text"><strong>Standard Kafka consumers</strong> commit to <code>__consumer_offsets</code> topic, visible via <code>kafka-consumer-groups.sh --describe</code>.<br><br><strong>Spark Structured Streaming</strong> stores offsets in its own checkpoint directory on HDFS/S3 and does NOT commit to <code>__consumer_offsets</code>. Spark lag cannot be monitored via standard Kafka tooling — use <code>StreamingQuery.lastProgress</code> or Spark UI instead.</div>
+  </div>
+</section>
+
+<!-- ══════════════════ 07 SCHEMA REGISTRY ══════════════════ -->
+<div class="divider"></div>
+<section class="section" id="schema-reg">
+  <div class="sec-eyebrow rose"><span class="n">07</span>Confluent / Apache Kafka</div>
+  <div class="sec-title">Kafka Schema Registry</div>
+
+  <div class="prose rose">
+    <p>Kafka Schema Registry is a <strong>centralized schema management service</strong> that stores and validates Avro, Protobuf, or JSON Schema definitions for Kafka topics. It ensures producers and consumers agree on data structure — preventing schema mismatches that silently corrupt data.</p>
+  </div>
+
+  <div class="dbox">
+    <div class="dbox-head rose">// Schema Registry Architecture</div>
+    <div class="dbox-body"><span class="dw">WITHOUT Schema Registry</span>
+  <span class="dr">Producer-A</span>  <span class="dd">→</span>  <span class="da">writes JSON: {name, age, email}</span>       <span class="dd">→</span>  Kafka
+  <span class="dr">Producer-B</span>  <span class="dd">→</span>  <span class="da">writes JSON: {name, age, phone}</span>      <span class="dd">→</span>  Kafka
+  <span class="dr">Consumer</span>    <span class="dd">→</span>  <span class="da">reads mixed schemas</span>  <span class="dd">→</span>  <span class="dr">CRASH / silent data loss</span>
+
+<span class="dw">WITH Schema Registry</span>
+  <span class="dv">Schema Registry</span>  <span class="da">(runs as separate service, backed by Kafka topic)</span>
+      <span class="dd">│</span>
+  <span class="dg">Producer</span>                                          <span class="dg">Consumer</span>
+  <span class="dd">①</span> <span class="da">register schema → gets schema_id=5</span>              <span class="dd">④</span> <span class="da">read msg: [magic_byte][schema_id=5][payload]</span>
+  <span class="dd">②</span> <span class="da">serialize: [0x00][schema_id=5][avro_bytes]</span>       <span class="dd">⑤</span> <span class="da">fetch schema_id=5 from registry</span>
+  <span class="dd">③</span> <span class="da">write to Kafka</span>                                   <span class="dd">⑥</span> <span class="da">deserialize with correct schema</span>
+                                                      <span class="dd">⑦</span> <span class="dg">safe, typed data access</span>
+
+  <span class="da">Message wire format:</span>
+  <span class="dd">┌─────────┬─────────────────┬─────────────────────────────────┐</span>
+  <span class="dd">│</span> <span class="dm" style="color:#e06c75">0x00</span>     <span class="dd">│</span> <span class="dv">schema_id (4B)</span>  <span class="dd">│</span> <span class="dg">Avro/Protobuf payload</span>           <span class="dd">│</span>
+  <span class="dd">│</span> <span class="da">magic byte</span><span class="dd">│</span> <span class="da">e.g. 00 00 00 05</span> <span class="dd">│</span> <span class="da">compact binary</span>                 <span class="dd">│</span>
+  <span class="dd">└─────────┴─────────────────┴─────────────────────────────────┘</span>
+    </div>
+  </div>
+
+  <div class="dbox">
+    <div class="dbox-head rose">// Schema Compatibility Rules</div>
+    <div class="dbox-body"><span class="dw">BACKWARD</span>  <span class="da">(default)</span>
+  <span class="da">New schema can READ data written with the OLD schema</span>
+  <span class="dg">Allowed:</span> add optional fields with defaults, delete fields
+  <span class="dr">Blocked:</span>  add required fields, change field types
+
+<span class="dw">FORWARD</span>
+  <span class="da">Old schema can READ data written with the NEW schema</span>
+  <span class="dg">Allowed:</span> delete optional fields, add fields
+  <span class="dr">Blocked:</span>  add required fields that old readers don't know about
+
+<span class="dw">FULL</span>
+  <span class="da">Both backward AND forward compatible</span>
+  <span class="dg">Allowed:</span> only add/delete optional fields with defaults
+  <span class="da">Most restrictive — safest for shared topics</span>
+
+<span class="dw">NONE</span>
+  <span class="da">No compatibility checks — any schema can be registered</span>
+  <span class="dr">Dangerous in production — schema drift can break consumers</span>
+    </div>
+  </div>
+
+  <div class="code rose">
+    <div class="code-hd">PySpark + Kafka Schema Registry — Avro Deserialization</div>
+    <div class="code-bd"><span class="kw">from</span> pyspark.sql.functions <span class="kw">import</span> col
+<span class="kw">from</span> pyspark.sql.avro.functions <span class="kw">import</span> from_avro, to_avro
+
+<span class="cm">## ── Read from Kafka with Avro + Schema Registry (Databricks) ──</span>
+schema_registry_url = <span class="st">"http://schema-registry:8081"</span>
+topic = <span class="st">"user-events"</span>
+
+kafka_df = spark.readStream \
+    .<span class="fn">format</span>(<span class="st">"kafka"</span>) \
+    .<span class="fn">option</span>(<span class="st">"kafka.bootstrap.servers"</span>, <span class="st">"broker:9092"</span>) \
+    .<span class="fn">option</span>(<span class="st">"subscribe"</span>, topic) \
+    .<span class="fn">load</span>()
+
+<span class="cm"># Schema Registry options for deserialization</span>
+schema_registry_options = {
+    <span class="st">"schema.registry.url"</span>: schema_registry_url
+}
+
+<span class="cm"># Deserialize Avro value (strips magic byte + schema_id, decodes payload)</span>
+deserialized = kafka_df.<span class="fn">select</span>(
+    <span class="fn">from_avro</span>(
+        <span class="fn">col</span>(<span class="st">"value"</span>),               <span class="cm"># raw bytes from Kafka</span>
+        <span class="st">"user-events-value"</span>,         <span class="cm"># subject name in registry</span>
+        schema_registry_options
+    ).<span class="fn">alias</span>(<span class="st">"data"</span>),
+    <span class="fn">col</span>(<span class="st">"timestamp"</span>),
+    <span class="fn">col</span>(<span class="st">"partition"</span>),
+    <span class="fn">col</span>(<span class="st">"offset"</span>)
+).<span class="fn">select</span>(<span class="st">"data.*"</span>, <span class="st">"timestamp"</span>)
+
+<span class="cm">## ── Write back with Avro serialization ──</span>
+output = deserialized.<span class="fn">select</span>(
+    <span class="fn">to_avro</span>(
+        <span class="fn">col</span>(<span class="st">"user_id"</span>),
+        <span class="st">"user-id-value"</span>,
+        schema_registry_options
+    ).<span class="fn">alias</span>(<span class="st">"value"</span>)
+)
+
+output.writeStream \
+    .<span class="fn">format</span>(<span class="st">"kafka"</span>) \
+    .<span class="fn">option</span>(<span class="st">"topic"</span>, <span class="st">"processed-events"</span>) \
+    .<span class="fn">start</span>()
+    </div>
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Concept</th><th>Detail</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Storage backend</strong></td><td>Schemas stored in a Kafka topic: <code>_schemas</code> (log-compacted, durable)</td></tr>
+        <tr><td><strong>Subject naming</strong></td><td>Default: <code>{topic}-key</code> and <code>{topic}-value</code>. Custom subjects possible.</td></tr>
+        <tr><td><strong>Schema ID</strong></td><td>Auto-incrementing integer assigned on first registration. Embedded in every message (4 bytes).</td></tr>
+        <tr><td><strong>Supported formats</strong></td><td>Avro (most common), Protobuf, JSON Schema</td></tr>
+        <tr><td><strong>Caching</strong></td><td>Clients cache schemas locally after first fetch — registry is not hit for every message.</td></tr>
+        <tr><td><strong>HA setup</strong></td><td>Run multiple Schema Registry instances behind a load balancer. All share the same <code>_schemas</code> Kafka topic.</td></tr>
+        <tr><td><strong>REST API</strong></td><td>Full REST API: <code>GET /subjects</code>, <code>POST /subjects/{subject}/versions</code>, <code>GET /schemas/ids/{id}</code></td></tr>
+        <tr><td><strong>Confluent vs OSS</strong></td><td>Confluent Schema Registry is most widely used. Apache alternatives: Apicurio Registry, AWS Glue Schema Registry.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="cards" style="margin-top:24px;">
+    <div class="card rose">
+      <div class="card-icon">🛡️</div>
+      <div class="card-title">Schema Enforcement</div>
+      <div class="card-body">Producers that send incompatible schemas are <strong>rejected at write time</strong> — before bad data enters Kafka. Fail fast, not silently.</div>
+    </div>
+    <div class="card rose">
+      <div class="card-icon">📦</div>
+      <div class="card-title">Binary Efficiency</div>
+      <div class="card-body">Avro/Protobuf payloads are <strong>5–10× smaller</strong> than equivalent JSON. Schema is sent once to registry, not with every message — massive bandwidth savings.</div>
+    </div>
+    <div class="card rose">
+      <div class="card-icon">🔄</div>
+      <div class="card-title">Controlled Evolution</div>
+      <div class="card-body">Schema versions are tracked. Consumers can fetch any historical schema version by ID — enabling <strong>safe rolling upgrades</strong> of producers and consumers independently.</div>
+    </div>
+    <div class="card rose">
+      <div class="card-icon">🔍</div>
+      <div class="card-title">Schema Discovery</div>
+      <div class="card-body">Any team can query the registry to understand what data a topic contains — acting as a <strong>self-documenting data catalog</strong> for streaming data.</div>
+    </div>
+  </div>
+
+  <div class="callout rose" style="margin-top:28px;">
+    <div class="callout-label">Schema Registry vs No Schema Registry — When to Use</div>
+    <div class="callout-text">
+      <strong>Use Schema Registry when:</strong> Multiple teams produce/consume the same topic, you need schema evolution with compatibility guarantees, you use Avro/Protobuf for binary efficiency, or you need a data catalog for streaming schemas.<br><br>
+      <strong>Skip it when:</strong> Single-team, single-use topics with stable JSON schemas, prototyping, or when operational simplicity outweighs schema governance needs.
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer style="background:var(--surface);border-top:1px solid var(--border);padding:32px 64px;margin-top:80px;text-align:center;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;">
+  Data Engineering Deep Dive &nbsp;·&nbsp; <span style="color:var(--violet-l)">Kappa · Lambda · Liquid · Z-Order · Joins · Kafka</span>
+</footer>
+
+</body>
+</html>
